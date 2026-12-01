@@ -65,7 +65,7 @@ export const pricingPage = {
   ],
   refundTitle: "What happens to unused hours?",
   refundBody:
-    "Prepaid hours you have not used are refundable at the rate you paid, up to the pack's 60-day expiry or the end of the current monthly cycle. Hours already worked are not refundable. The [refund rules](/#refund) and the [terms](/terms#s-7) have the full detail.",
+    "Prepaid hours you have not used are refundable at the rate you paid, up to the pack's 60-day expiry. Hours already worked are not refundable. The [refund guarantee](/refund-guarantee) and the [terms](/terms#s-7) have the full detail.",
   cancelTitle: "How do you cancel a monthly plan?",
   cancelBody:
     "Ask at least 24 hours before your next renewal date. That stops future renewals.",
@@ -100,7 +100,7 @@ export const aboutPage = {
     { value: "5.0", label: "On every completed job" },
   ],
   recordNote:
-    "This is a freelance-platform record of founder-led work, not company-branded client results. Read the [case studies](/case-studies) for what it looked like up close.",
+    "This is a freelance-platform record of founder-led work, not company-branded client results.",
   stackTitle: "What do we work in?",
   notTitle: "What do we not do?",
   not: [

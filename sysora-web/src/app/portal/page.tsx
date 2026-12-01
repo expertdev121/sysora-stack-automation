@@ -77,16 +77,11 @@ export default async function PortalOverview() {
 
   const usedRatio = balance.purchased > 0 ? Math.min(1, balance.used / balance.purchased) : 0;
 
-  const planName = plan
-    ? `${plan.hours}-hour ${plan.monthly ? "monthly plan" : "pack"}`
-    : "No active plan";
+  const planName = plan ? `${plan.hours}-hour pack` : "No active plan";
 
-  const renewal = balance.nextReset ?? balance.nextExpiry;
-  const resetCopy = balance.nextReset
-    ? `Balance resets on ${fullDay(balance.nextReset)}. Unused hours do not roll over, and the unused part of this cycle is refundable before it resets.`
-    : balance.nextExpiry
-      ? `These hours are valid until ${fullDay(balance.nextExpiry)}. Unused hours do not roll over once the pack expires.`
-      : "These hours do not expire. Buy more at any time and they are added to the same balance.";
+  const resetCopy = balance.nextExpiry
+    ? `These hours are valid until ${fullDay(balance.nextExpiry)}. Unused hours do not roll over once the pack expires.`
+    : "These hours do not expire. Buy more at any time and they are added to the same balance.";
 
   const actions: QuickAction[] = [
     { href: "/portal/support", icon: "ticket", label: "Submit a support ticket", sub: "Triage any hour" },
@@ -259,16 +254,6 @@ export default async function PortalOverview() {
               </ul>
             )}
 
-            {plan?.monthly && renewal ? (
-              <div className="flex items-center justify-between gap-[10px] px-[22px] py-4">
-                <span className="text-[13px] text-[var(--text-muted)]">
-                  Next invoice {day(renewal)}
-                </span>
-                <span className="text-[14px] font-semibold text-[var(--ink-900)]">
-                  {money(plan.amount, currency)}
-                </span>
-              </div>
-            ) : null}
           </section>
         </div>
       </div>

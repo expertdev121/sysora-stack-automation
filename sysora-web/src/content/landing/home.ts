@@ -182,7 +182,7 @@ export const safe = {
   vaultHeading: '"Not happy with our work?" "Get a refund for your unused hours."',
   vaultTerms:
     '"If you are dissatisfied, you may request a refund of prepaid hours you have not used." "Refund = unused hours × (actual price paid ÷ hours purchased)." The request must be made before your one-time pack reaches its 60-day expiry. "Hours already worked and logged are not refundable under this guarantee." "Third-party subscriptions, usage fees, taxes and independently billed expenses are not refundable." "Refunds are returned to the original payment method." "This is an unused-hours guarantee." "It is not a full money-back guarantee and it does not refund completed work." "To request a refund, contact support@sysorastack.com."',
-  vaultLink: "Full refund policy",
+  vaultLink: "How the refund works",
   neverLead: "What we never promise.",
   never:
     "We don't promise leads, conversions, revenue, uptime, deliverability, search rankings, or A2P or carrier approval or timing. We build and fix the systems, and we tell you plainly which parts are in our control. Sysora Stack is not an official HighLevel employee team, partner or certified provider. We build in GoHighLevel.",

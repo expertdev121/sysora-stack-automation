@@ -46,7 +46,7 @@ export async function completePortalSimulated(
 
 export async function purchaseHours(input: {
   hours: number;
-  billing: "once" | "monthly";
+  billing: "once";
 }): Promise<PurchaseResult> {
   const { customerId } = await requireClient();
 

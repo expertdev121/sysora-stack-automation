@@ -111,6 +111,52 @@ describe("routes", () => {
   });
 });
 
+/** One newline, built rather than escaped. */
+const NEWLINE = String.fromCharCode(10);
+
+describe("the case studies are off the site", () => {
+  /**
+   * /case-studies and its four write-ups are 302d to /about. A link to
+   * a redirected page still resolves, so the broken-link test above
+   * cannot see one. This reads every content and component file whole,
+   * because they were linked from markdown prose and from
+   * related-reading arrays, neither of which is an href.
+   */
+  const files: string[] = [];
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else if (/[.]tsx?$/.test(entry)) files.push(full);
+    }
+  };
+  walk(path.join(ROOT, "src"));
+
+  it("defines no route for them", () => {
+    expect(ROUTES.filter((r) => r.startsWith("/case-studies"))).toEqual([]);
+  });
+
+  it("is linked from nowhere", () => {
+    const hits: string[] = [];
+    for (const file of files) {
+      // The copy itself stays in the repo, ready to go back up, and
+      // the two kind-to-path maps still have to describe it so that
+      // copy typechecks. Neither is a link.
+      const KEPT = ["case-studies.ts", "types.ts", "schema.ts"];
+      if (KEPT.some((name) => file.endsWith(name))) continue;
+      for (const line of readFileSync(file, "utf8").split(NEWLINE)) {
+        const t = line.trim();
+        if (t.startsWith("*") || t.startsWith("//")) continue;
+        // An absolute path in quotes, or a markdown link target. The
+        // relative import of the copy itself is neither.
+        const LINKS = ['"/case-studies', "'/case-studies", "(/case-studies"];
+        if (LINKS.some((l) => line.includes(l))) hits.push(path.relative(ROOT, file));
+      }
+    }
+    expect(hits).toEqual([]);
+  });
+});
+
 describe("migrations", () => {
   it("are committed alongside the code", () => {
     const dir = path.resolve(ROOT, "../supabase/migrations");

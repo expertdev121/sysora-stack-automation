@@ -23,9 +23,13 @@ export const metadata: Metadata = pageMetadata({
 });
 
 /**
- * Entry point for a pack bought from the landing page. Takes ?hours= and
- * ?billing= from the package tiles, confirms the choice, collects the
- * account details, then hands off to /checkout/[reference] for payment.
+ * Entry point for a pack bought from the landing page. Takes ?hours=
+ * from the package tiles, confirms the choice, collects the account
+ * details, then hands off to /checkout/[reference] for payment.
+ *
+ * ?billing= is still accepted and ignored. Only a one-time pack is
+ * sold, so an old link or a hand typed billing=monthly buys the same
+ * pack as every other visitor.
  *
  * No site nav: a checkout that offers six ways to leave is a worse
  * checkout, and the design drops it for the same reason.
@@ -42,8 +46,6 @@ export default async function HoursCheckoutPage({
     ? requested
     : packs[DEFAULT_PACK].hours;
 
-  const billing = params.billing === "monthly" ? "monthly" : "once";
-
   return (
     <div className="font-sans min-h-screen flex flex-col bg-[linear-gradient(180deg,var(--surface-0)_0,var(--surface-1)_420px)] text-[var(--ink-600)]">
       <JsonLd
@@ -55,7 +57,7 @@ export default async function HoursCheckoutPage({
         })}
       />
       <main className="flex-1 px-6 pt-[clamp(28px,4vh,48px)] pb-[72px]">
-        <HoursCheckout initialHours={hours} initialBilling={billing} />
+        <HoursCheckout initialHours={hours} />
       </main>
 
       <CheckoutFooter />

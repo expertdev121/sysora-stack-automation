@@ -24,14 +24,15 @@ const legalLink =
  */
 export function HoursCheckout({
   initialHours,
-  initialBilling,
 }: {
   initialHours: number;
-  initialBilling: Billing;
 }) {
   const found = packs.findIndex((p) => p.hours === initialHours);
   const [pick, setPick] = useState(found === -1 ? 3 : found);
-  const [billing, setBilling] = useState<Billing>(initialBilling);
+  // One billing shape only, and the reader cannot change it. Kept as a
+  // constant so the request still carries the field the server and the
+  // order record expect.
+  const billing: Billing = "once";
   const [step, setStep] = useState(0);
 
   const [fullName, setFullName] = useState("");
@@ -54,7 +55,6 @@ export function HoursCheckout({
   } | null>(null);
 
   const pack = packs[pick];
-  const monthly = billing === "monthly";
 
   const go = (next: number) => {
     setStep(next);
@@ -176,15 +176,6 @@ export function HoursCheckout({
                   {copy.plan.lead}
                 </p>
 
-                <div className="sx-seg inline-flex gap-1 p-1 mt-5 rounded-xl bg-[var(--mint-50)] border-[1.5px] border-[var(--border-default)]">
-                  <button type="button" data-on={monthly ? "0" : "1"} onClick={() => setBilling("once")}>
-                    One-time pack
-                  </button>
-                  <button type="button" data-on={monthly ? "1" : "0"} onClick={() => setBilling("monthly")}>
-                    Monthly plan
-                  </button>
-                </div>
-
                 <div className="grid grid-cols-7 gap-2 mt-5 to-640:grid-cols-4">
                   {packs.map((p, i) => (
                     <button
@@ -202,7 +193,7 @@ export function HoursCheckout({
                 </div>
 
                 <p className="mt-5 text-[13.5px] leading-[1.7] text-[var(--ink-500)]">
-                  {monthly ? copy.plan.validityMonthly : copy.plan.validityOnce}
+                  {copy.plan.validityOnce}
                 </p>
 
                 <div className="flex justify-end mt-7 pt-6 border-t-[1.5px] border-[var(--border-faint)]">
@@ -382,7 +373,6 @@ export function HoursCheckout({
                       {copy.pay.agreePrivacyLink}
                     </Link>
                     {copy.pay.agreeTail}
-                    {monthly && copy.pay.agreeMonthly}
                   </span>
                 </label>
 
@@ -443,7 +433,7 @@ export function HoursCheckout({
             </span>
             <span className="flex flex-col">
               <span className="text-[14.5px] font-bold text-[var(--ink-900)]">
-                {pack.hours}-hour {monthly ? "monthly plan" : "one-time pack"}
+                {pack.hours}-hour one-time pack
               </span>
               <span className="text-[12.5px] text-[var(--ink-500)]">
                 ${pack.rate} / hr effective rate
@@ -464,19 +454,16 @@ export function HoursCheckout({
             </span>
           </div>
           <div className="flex items-center justify-between gap-3 mt-3 text-[14px]">
-            <span className="text-[var(--ink-500)]">{monthly ? "Resets" : "Valid for"}</span>
-            <span className="text-[var(--ink-700)]">
-              {monthly ? "Each billing cycle" : "60 days"}
-            </span>
+            <span className="text-[var(--ink-500)]">Valid for</span>
+            <span className="text-[var(--ink-700)]">60 days</span>
           </div>
 
           <div className="flex items-end justify-between gap-3 mt-5 pt-4 border-t-[1.5px] border-[var(--border-faint)]">
             <span className="text-[13.5px] font-semibold text-[var(--ink-700)]">
-              {monthly ? "Due today, then monthly" : "Due today"}
+              Due today
             </span>
             <span className="font-mono text-[24px] font-semibold tracking-[-0.8px] text-[var(--ink-900)]">
               {money(pack.price)}
-              {monthly ? "/mo" : ""}
             </span>
           </div>
 

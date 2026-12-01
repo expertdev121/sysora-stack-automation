@@ -91,7 +91,7 @@ export const privacy: LegalDoc = {
           items: [
             "Deliver the services you purchased, including building, fixing and maintaining your systems",
             "Create and manage your account, track your hour balance, and provide your hours ledger",
-            "Process payments, renewals, refunds and chargebacks through Stripe",
+            "Process payments, refunds and chargebacks through Stripe",
             "Respond to chat messages, tickets, calls and emails",
             "Send service and transactional messages, including receipts, renewal notices, balance alerts and policy updates",
             "Send marketing emails or SMS where you have opted in, and only until you opt out",

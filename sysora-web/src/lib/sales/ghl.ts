@@ -70,17 +70,19 @@ function splitName(fullName: string | null): { first: string; last: string } {
 /**
  * The link back into checkout.
  *
- * Always the picker with the pack and billing mode in the query string:
- * that is the one checkout URL shape the site publishes, and it survives
- * an order the customer never finished. Falls back to the bare picker if
- * either value is missing, which beats sending a half-built query.
+ * Always the picker with the pack in the query string: that is the one
+ * checkout URL shape the site publishes, and it survives an order the
+ * customer never finished. Falls back to the bare picker when the pack
+ * is missing, which beats sending a half-built query.
+ *
+ * billing is always once. A stored cart from the monthly era still
+ * resumes on the one-time pack, because that is the only thing sold.
  */
-function resumeUrl(hours: number | null, billing: string | null): string {
+function resumeUrl(hours: number | null): string {
   const base = `${siteUrl()}/checkout/hours`;
   if (!hours) return base;
 
-  const mode = billing === "monthly" ? "monthly" : "once";
-  return `${base}?hours=${hours}&billing=${mode}`;
+  return `${base}?hours=${hours}&billing=once`;
 }
 
 export function abandonedCartPayload(cart: AbandonedCart) {
@@ -126,13 +128,13 @@ export function abandonedCartPayload(cart: AbandonedCart) {
     utm_campaign: cart.utmCampaign ?? "",
     referrer: cart.referrer ?? "",
 
-    // Timing, and the one link the email needs. The pack and the billing
-    // mode travel in the query string, so the picker reopens on what they
-    // had chosen rather than on the default.
+    // Timing, and the one link the email needs. The pack travels in the
+    // query string, so the picker reopens on the size they had chosen
+    // rather than on the default.
     checkout_started_at: startedAt.toISOString(),
     abandoned_at: new Date().toISOString(),
     minutes_since_checkout_started: minutes,
-    resume_url: resumeUrl(cart.hours, cart.billing),
+    resume_url: resumeUrl(cart.hours),
   };
 }
 

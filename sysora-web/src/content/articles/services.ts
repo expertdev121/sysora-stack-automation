@@ -153,15 +153,15 @@ export const services: readonly Article[] = [
       { k: "h2", text: "What does a funnel build look like in practice?" },
       {
         k: "p",
-        text: "One webinar funnel on our record was planned for one week and ran close to two months, because both sides kept testing for what would fail under load. The [full write-up](/case-studies/webinar-funnel-two-months) explains why that overrun was the right call.",
+        text: "One webinar funnel on our record was planned for one week and ran close to two months, because both sides kept testing for what would fail under load. We would make the same call again: a funnel that breaks on the day it matters costs more than the extra weeks did.",
       },
       { k: "h2", text: "What does it cost?" },
       { k: "p", text: PRICE_LINE },
     ],
     related: [
-      "/case-studies/webinar-funnel-two-months",
-      "/case-studies/53-hour-ghl-checkout-integration",
+      "/services/gohighlevel-setup-and-rebuild",
       "/for/local-business",
+      "/request-estimate",
     ],
   },
   {
@@ -343,15 +343,15 @@ export const services: readonly Article[] = [
       { k: "h2", text: "Have you built software, or only connected tools?" },
       {
         k: "p",
-        text: "The largest engineering engagement on our record is a [357-hour web app](/case-studies/357-hour-web-app) in TypeScript on Neon Postgres.",
+        text: "The largest engineering engagement on our record is a 357-hour web app in TypeScript on Neon Postgres.",
       },
       { k: "h2", text: "What does it cost?" },
       { k: "p", text: PRICE_LINE },
     ],
     related: [
-      "/case-studies/357-hour-web-app",
       "/services/api-integrations",
       "/request-estimate",
+      "/about",
     ],
   },
 ];

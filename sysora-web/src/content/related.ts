@@ -4,7 +4,6 @@ const LABELS: Record<string, string> = {
   "/about": "About Sysora Stack and its founder",
   "/services": "All services",
   "/guides": "All guides",
-  "/case-studies": "Case studies from the Upwork record",
   "/for/agencies": "White-label GoHighLevel team for agencies",
   "/for/local-business": "GoHighLevel for US local businesses",
   "/request-estimate": "Request a project estimate",

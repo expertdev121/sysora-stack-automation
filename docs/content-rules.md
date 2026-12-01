@@ -46,7 +46,11 @@ a quotation would misrepresent it.
 
 ## Checkout URLs
 
-Only ever `/checkout/hours?hours={5,10,25,50,75,100,150}&billing={once,monthly}`.
+Only ever `/checkout/hours?hours={5,10,25,50,75,100,150}&billing=once`.
+
+There is no monthly plan. Nothing a customer reads may describe a plan
+that renews, a cycle that resets or a subscription to cancel, outside
+the terms. `tests/offer.test.ts` enforces it.
 This includes the resume link in the abandoned-cart payload.
 
 ## Long-form pages

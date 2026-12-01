@@ -26,7 +26,6 @@ export function PlanPicker({
   currentHours: number | null;
   remaining: number;
 }) {
-  const [billing, setBilling] = useState<"once" | "monthly">("once");
   const [picked, setPicked] = useState<number | null>(null);
   const [paying, setPaying] = useState<{ reference: string; session: PaymentSession } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +35,7 @@ export function PlanPicker({
     setError(null);
     setPicked(hours);
     start(async () => {
-      const result = await purchaseHours({ hours, billing });
+      const result = await purchaseHours({ hours, billing: "once" });
       if (result.ok) setPaying({ reference: result.reference, session: result.session });
       else {
         setError(result.error);
@@ -75,27 +74,8 @@ export function PlanPicker({
 
   return (
     <>
-      <div className="mt-6 inline-flex rounded-xl border border-[var(--line-mint)] bg-white p-1">
-        {(["once", "monthly"] as const).map((b) => (
-          <button
-            key={b}
-            type="button"
-            onClick={() => setBilling(b)}
-            className={cn(
-              "rounded-lg px-4 py-[8px] text-[13.5px] font-semibold transition-colors",
-              billing === b
-                ? "bg-[var(--mint-50)] text-[var(--accent-strong)]"
-                : "text-[var(--text-muted)]",
-            )}
-          >
-            {b === "once" ? "One-time pack" : "Monthly plan"}
-          </button>
-        ))}
-      </div>
-      <p className="mt-2 text-[12.5px] text-[var(--text-muted)]">
-        {billing === "once"
-          ? "Valid 60 days from purchase."
-          : "Resets each billing cycle, no carryover. Cancel any time."}
+      <p className="mt-6 text-[12.5px] text-[var(--text-muted)]">
+        One-time purchase only. Hours valid 60 days from purchase.
       </p>
 
       {error && (
@@ -125,9 +105,6 @@ export function PlanPicker({
               </p>
               <p className="mt-2 text-[15px] font-semibold text-[var(--ink-900)]">
                 ${p.price.toLocaleString()}
-                {billing === "monthly" && (
-                  <span className="text-[13px] font-medium text-[var(--text-muted)]"> / mo</span>
-                )}
               </p>
               <p className="mt-1 text-[12.5px] text-[var(--text-muted)]">${p.rate} / hour</p>
 

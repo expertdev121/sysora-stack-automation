@@ -18,7 +18,8 @@ import { getOffer } from "./queries";
 
 export type HoursInput = {
   hours: number;
-  billing: "once" | "monthly";
+  /** One-time packs only. Kept in the record so an order says what it was. */
+  billing: "once";
   fullName: string;
   email: string;
   company: string;

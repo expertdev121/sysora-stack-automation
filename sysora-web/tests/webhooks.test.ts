@@ -140,17 +140,16 @@ describe("resume link", () => {
 
   // The one published checkout URL shape. A per-order URL here would be
   // a second shape for the same job and breaks the house rule.
-  const ALLOWED = /\/checkout\/hours(\?hours=(5|10|25|50|75|100|150)&billing=(once|monthly))?$/;
+  const ALLOWED = /\/checkout\/hours(\?hours=(5|10|25|50|75|100|150)&billing=once)?$/;
 
   it("uses the published pattern", () => {
     const url = abandonedCartPayload(cart).resume_url;
     expect(url).toMatch(ALLOWED);
   });
 
-  it("carries the pack and the billing mode", () => {
-    const url = abandonedCartPayload({ ...cart, hours: 50, billing: "monthly" }).resume_url;
+  it("carries the pack", () => {
+    const url = abandonedCartPayload({ ...cart, hours: 50 }).resume_url;
     expect(url).toContain("hours=50");
-    expect(url).toContain("billing=monthly");
   });
 
   it("falls back to the bare picker rather than a half-built query", () => {
@@ -158,8 +157,13 @@ describe("resume link", () => {
     expect(url).toMatch(/\/checkout\/hours$/);
   });
 
-  it("treats anything that is not monthly as a one-time pack", () => {
-    const url = abandonedCartPayload({ ...cart, billing: "nonsense" }).resume_url;
-    expect(url).toContain("billing=once");
+  // A cart stored while the monthly plan was still on sale resumes on
+  // the one-time pack, because that is the only thing sold now.
+  it("resumes a monthly-era cart on the one-time pack", () => {
+    for (const billing of ["monthly", "nonsense", null]) {
+      const url = abandonedCartPayload({ ...cart, billing }).resume_url;
+      expect(url, String(billing)).toContain("billing=once");
+      expect(url, String(billing)).not.toContain("monthly");
+    }
   });
 });

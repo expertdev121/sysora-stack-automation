@@ -21,7 +21,7 @@ export function CheckoutFooter() {
           <Link href="/privacy-policy" className="text-[var(--ink-500)]">
             Privacy policy
           </Link>
-          <Link href="/terms#s-7" className="text-[var(--ink-500)]">
+          <Link href="/refund-guarantee" className="text-[var(--ink-500)]">
             Refund policy
           </Link>
           <Link href="/contact" className="text-[var(--ink-500)]">

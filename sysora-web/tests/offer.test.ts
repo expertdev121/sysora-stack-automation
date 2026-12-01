@@ -11,6 +11,11 @@ import { packs, DEFAULT_PACK, faq, refund, hero, checkout } from "@/content/land
  * pack table, the hero, the FAQ, the terms. The cancellation terms were
  * contradictory across four of them once, which is the failure this
  * guards against.
+ *
+ * Since the monthly plan was withdrawn, the same guard runs the other
+ * way: nothing outside the terms may describe a plan that renews, a
+ * cycle that resets, or a subscription to cancel, because none of
+ * those is sold any more.
  */
 
 describe("the pack table", () => {
@@ -39,33 +44,41 @@ describe("the pack table", () => {
   });
 });
 
-describe("cancellation terms agree everywhere", () => {
-  // The terms require 24 hours notice. Any place that describes
-  // cancelling has to say so, or the site contradicts its own contract.
-  const NOTICE = /24 hours/;
+describe("only a one-time pack is offered", () => {
+  // A plan that renews, a cycle that resets, a subscription to cancel:
+  // the site sells none of them, so no customer-facing copy may
+  // mention one. The terms are exempt and are not read here.
+  const RECURRING = /monthly plan|billing cycle|cycle resets|renewal|renews|roll(s)? over each/i;
 
-  it("the hero bullet says it", () => {
-    const bullet = hero.bullets.find((b: string) => /cancel/i.test(b));
-    expect(bullet, "no cancellation bullet in the hero").toBeTruthy();
-    expect(bullet).toMatch(NOTICE);
+  it("the hero promises no contract rather than a cancellation window", () => {
+    expect(hero.bullets.join(" ")).not.toMatch(RECURRING);
+    expect(hero.bullets).toContain("No contract");
   });
 
-  it("the checkout summary says it", () => {
-    const line = checkout.summary.bullets.find((t: string) => /cancel/i.test(t));
-    expect(line, "no cancellation line in the checkout summary").toBeTruthy();
-    expect(line).toMatch(NOTICE);
+  it("the checkout summary promises no contract", () => {
+    expect(checkout.summary.bullets.join(" ")).not.toMatch(RECURRING);
+    expect(checkout.summary.bullets).toContain("No contract");
   });
 
-  it("the cancellation FAQ says it", () => {
-    const entry = faq.items.find((i) => /cancel a monthly plan/i.test(i.q));
-    expect(entry, "the cancellation FAQ is gone").toBeTruthy();
-    expect(entry!.a).toMatch(NOTICE);
+  it("the checkout lead says the purchase is one-time and 60 days long", () => {
+    expect(checkout.plan.lead).toBe(
+      "One-time purchase only. Hours valid 60 days from purchase.",
+    );
   });
 
-  it("the refund rule for monthly plans says it", () => {
-    const rule = refund.rules.find((r) => /cancelling a monthly plan/i.test(r.label));
-    expect(rule, "the monthly cancellation rule is gone").toBeTruthy();
-    expect(rule!.body).toMatch(NOTICE);
+  it("offers no monthly validity for the checkout to show", () => {
+    expect(checkout.plan).not.toHaveProperty("validityMonthly");
+    expect(checkout.summary).not.toHaveProperty("noteMonthly");
+  });
+
+  it("asks no question about cancelling a plan", () => {
+    expect(faq.items.map((i) => `${i.q} ${i.a}`).join(" ")).not.toMatch(RECURRING);
+  });
+
+  it("states no refund rule for a plan that renews", () => {
+    expect(refund.rules.map((r) => `${r.label} ${r.body ?? ""}`).join(" ")).not.toMatch(
+      RECURRING,
+    );
   });
 });
 

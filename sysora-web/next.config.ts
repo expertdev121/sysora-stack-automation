@@ -11,6 +11,11 @@ import type { NextConfig } from "next";
  * /on-demand-ghl-team moved to /for/agencies so that the two audience
  * pages share a shape. The old URL must keep working, because it has
  * been shared and is on the announcement bar of cached pages.
+ *
+ * /case-studies and its four write-ups are off the site. Those are
+ * 302s, not 308s: the copy is still in src/content/articles, and the
+ * pages can come back without having told search engines they moved
+ * to /about for good.
  */
 const nextConfig: NextConfig = {
   async redirects() {
@@ -27,6 +32,8 @@ const nextConfig: NextConfig = {
       { source: "/systems-review", destination: "/", permanent: true },
       { source: "/systems-team", destination: "/", permanent: true },
       { source: "/build-request", destination: "/request-estimate", permanent: true },
+      { source: "/case-studies", destination: "/about", statusCode: 302 },
+      { source: "/case-studies/:slug", destination: "/about", statusCode: 302 },
     ];
   },
 };

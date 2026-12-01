@@ -74,7 +74,7 @@ export default async function BillingPage() {
             <div className="flex items-center justify-between">
               <dt className="text-[var(--text-muted)]">Package</dt>
               <dd className="font-semibold text-[var(--ink-900)]">
-                {plan ? `${plan.hours} hours${plan.monthly ? " / month" : " pack"}` : "No active plan"}
+                {plan ? `${plan.hours} hours pack` : "No active plan"}
               </dd>
             </div>
             {plan && (
@@ -82,13 +82,12 @@ export default async function BillingPage() {
                 <dt className="text-[var(--text-muted)]">Price</dt>
                 <dd className="font-semibold text-[var(--ink-900)]">
                   {formatMoney(plan.amount, plan.currency)}
-                  {plan.monthly ? " / mo" : ""}
                 </dd>
               </div>
             )}
             <div className="flex items-center justify-between">
               <dt className="text-[var(--text-muted)]">
-                {balance.nextReset ? "Next renewal" : "Expires"}
+                Expires
               </dt>
               <dd className="font-semibold text-[var(--ink-900)]">
                 {date(balance.nextReset ?? balance.nextExpiry)}
@@ -110,9 +109,8 @@ export default async function BillingPage() {
           </Link>
 
           <p className="mt-4 text-[12.5px] leading-[1.7] text-[var(--text-muted)]">
-            To cancel a monthly plan, open a ticket at least 24 hours before renewal. Cancelling
-            stops future renewals; the unused part of the cycle you already paid for is
-            refundable under the{" "}
+            Packs are bought one time and are valid 60 days from purchase. Nothing renews, so
+            there is nothing to cancel. Hours you have not used are refundable under the{" "}
             <Link href="/terms#s-7" className="font-medium text-[var(--accent-strong)] underline underline-offset-2">
               refund guarantee
             </Link>

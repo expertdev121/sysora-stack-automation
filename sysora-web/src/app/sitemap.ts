@@ -11,6 +11,9 @@ import { PAGES_UPDATED } from "@/content/pages";
  * It used to be the time of the request, which told Google every page had
  * changed on every crawl and so told it nothing.
  *
+ * /case-studies and its four pages are not listed either: they are
+ * 302'd to /about, and a redirect in a sitemap is a crawl error.
+ *
  * /checkout/hours is deliberately not listed. It stays crawlable, because
  * robots.txt has a specific Allow for it, but it is a step in buying and
  * not a page anyone should arrive on from a search. Also absent: its
@@ -24,7 +27,6 @@ const PAGES: { path: string; priority: number; freq: "weekly" | "monthly" | "yea
   { path: "/services", priority: 0.9, freq: "monthly" },
   { path: "/for/agencies", priority: 0.9, freq: "monthly" },
   { path: "/for/local-business", priority: 0.8, freq: "monthly" },
-  { path: "/case-studies", priority: 0.8, freq: "monthly" },
   { path: "/guides", priority: 0.8, freq: "weekly" },
   { path: "/about", priority: 0.7, freq: "monthly" },
   { path: "/request-estimate", priority: 0.7, freq: "monthly" },

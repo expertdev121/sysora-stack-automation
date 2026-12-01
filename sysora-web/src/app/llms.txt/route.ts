@@ -1,5 +1,5 @@
 import { siteConfig } from "@/config/site";
-import { articlePath, caseStudies, guides, services } from "@/content/articles";
+import { articlePath, guides, services } from "@/content/articles";
 import { packs } from "@/content/landing/sales";
 
 /**
@@ -53,9 +53,6 @@ ${list(services)}
 
 ## Guides
 ${list(guides)}
-
-## Case studies
-${list(caseStudies)}
 
 ## Contact
 ${siteConfig.email}

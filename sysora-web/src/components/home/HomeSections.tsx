@@ -249,7 +249,7 @@ export function HomeSafe() {
             <p className="text-[0.93rem] leading-[1.7] text-home-ink-2">{safe.vaultTerms}</p>
             <p>
               <Link
-                href="/terms#s-7"
+                href="/refund-guarantee"
                 className="font-jakarta font-bold text-home-ink no-underline [background:linear-gradient(var(--home-emerald),var(--home-emerald))_0_100%/100%_2px_no-repeat] pb-[2px] transition-[background-size] duration-[250ms] hover:[background-size:0_2px] hover:[background-position:100%_100%]"
               >
                 {safe.vaultLink} →

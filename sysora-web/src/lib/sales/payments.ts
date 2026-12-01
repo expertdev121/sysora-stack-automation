@@ -158,8 +158,8 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
  * and the confirmation-page reconcile both call markRequestPaid, and the
  * loser of that race inserts nothing rather than granting twice.
  *
- * One-time packs expire 60 days out; monthly plans reset instead, and
- * the reset date is set when the cycle renews rather than guessed here.
+ * Every pack expires 60 days from the day it was paid for. Nothing
+ * renews, so no entitlement is granted without an expiry.
  */
 const PACK_VALIDITY_DAYS = 60;
 
@@ -174,18 +174,20 @@ async function grantHoursFor(requestId: string): Promise<void> {
 
   if (!request || request.kind !== "hour_pack") return;
 
-  const meta = (request.metadata ?? {}) as { hours?: unknown; billing?: unknown };
+  const meta = (request.metadata ?? {}) as { hours?: unknown };
   const hours = Number(meta.hours);
   if (!Number.isFinite(hours) || hours <= 0) {
     console.error(`[grantHoursFor] ${requestId} is an hour pack with no usable hours`);
     return;
   }
 
-  const monthly = meta.billing === "monthly";
+  // Deliberately not read from metadata: an order that arrived with
+  // billing=monthly still buys a 60-day pack, because that is the only
+  // thing sold. An entitlement with no expiry was the old defect.
   const startsAt = request.paid_at ?? new Date().toISOString();
-  const expiresAt = monthly
-    ? null
-    : new Date(Date.parse(startsAt) + PACK_VALIDITY_DAYS * 86_400_000).toISOString();
+  const expiresAt = new Date(
+    Date.parse(startsAt) + PACK_VALIDITY_DAYS * 86_400_000,
+  ).toISOString();
 
   const { error } = await db.from("hour_entitlements").insert({
     customer_id: request.customer_id,
@@ -193,7 +195,7 @@ async function grantHoursFor(requestId: string): Promise<void> {
     hours,
     rate_amount: Math.round(request.amount / hours),
     currency: request.currency,
-    source: monthly ? "monthly" : "pack",
+    source: "pack",
     starts_at: startsAt,
     expires_at: expiresAt,
   });

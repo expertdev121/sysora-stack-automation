@@ -220,7 +220,7 @@ export const ghlTeam = {
       },
       {
         q: "Do I have to commit to a monthly contract?",
-        a: "No. You can begin with a one-time prepaid hours package. Monthly options are also available.",
+        a: "No. Hours are bought one time and are valid 60 days from purchase. There is no contract and nothing renews.",
       },
       {
         q: "What if my project needs more than five hours?",

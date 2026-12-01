@@ -187,7 +187,7 @@ export const guidesA: readonly Article[] = [
       { k: "h2", text: "What does Sysora Stack charge?" },
       {
         k: "p",
-        text: "One-time packs and monthly plans use the same seven prices. We publish them because a price you have to book a call for is hard to compare.",
+        text: "Packs are bought one time and are valid 60 days from purchase. We publish the prices because a price you have to book a call for is hard to compare.",
       },
       {
         k: "table",

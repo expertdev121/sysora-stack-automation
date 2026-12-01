@@ -83,8 +83,8 @@ export const hero = {
   secondaryCta: "Request a Project Estimate",
   bullets: [
     "Smallest pack, $95",
-    "One-time or monthly, same seven prices",
-    "Cancel any time, up to 24 hours before a renewal",
+    "Seven prices, one-time only",
+    "No contract",
   ],
   chart: {
     label: "Effective rate by pack",
@@ -147,11 +147,10 @@ export const reviews = {
 export const packages = {
   eyebrow: "The packages",
   headline: "All seven, no gating",
-  billingNote: "Same prices either way.",
+  billingNote: "One-time purchase only.",
   onceLabel: "One-time pack",
-  monthlyLabel: "Monthly plan",
   footnotes: [
-    "One-time packs valid 60 days. Monthly balances reset each cycle.",
+    "Packs are bought one time and are valid 60 days from purchase.",
     "Each order is priced at the package on that order.",
   ],
   customLead: "Over 150 hours?",
@@ -175,7 +174,7 @@ export const safeguards = {
     {
       n: "03",
       title: "The hours you do not use come back",
-      body: "Not happy with our work? Get a refund for your unused hours, at the rate you paid, to the original payment method. Request it before your pack expires or your monthly cycle resets. Hours already worked are not refundable.",
+      body: "Not happy with our work? Get a refund for your unused hours, at the rate you paid, to the original payment method. Request it before your pack expires. Hours already worked are not refundable.",
     },
   ],
   kicker: "We would rather you knew the limits now than argue about them later.",
@@ -319,7 +318,7 @@ export const audiences = [
       { label: "100h" },
       { label: "150h" },
     ] as StartPill[],
-    startTail: "monthly for standing capacity.",
+    startTail: "for standing capacity.",
     link: "See the packages →",
     href: "#packages",
   },
@@ -356,7 +355,7 @@ export const audiences = [
     startPills: [{ label: "10h" }, { label: "25h", on: true }] as StartPill[],
     startMid: "",
     startPills2: [] as StartPill[],
-    startTail: "then a smaller monthly plan if you want someone on hand afterwards.",
+    startTail: "then a smaller pack if you want someone on hand afterwards.",
     link: "More for local businesses →",
     href: "/for/local-business",
   },
@@ -511,14 +510,9 @@ export const refund = {
       label: "What is not",
       body: "Hours already worked and logged. Third-party subscriptions, messaging and usage fees, hosting, domains and taxes",
     },
-    { n: "03", label: "When to ask, one-time pack", body: "Before the 60-day expiry" },
+    { n: "03", label: "When to ask", body: "Before the 60-day expiry" },
     {
       n: "04",
-      label: "When to ask, monthly plan",
-      body: "Before the current cycle resets. Only the current paid cycle is in scope",
-    },
-    {
-      n: "05",
       label: "How to ask",
       /**
        * Split at the address so the email renders as a mailto link, the
@@ -531,17 +525,12 @@ export const refund = {
         ", and say you want to cancel and refund your unused hours. Either one reaches a person at any hour.",
     },
     {
-      n: "06",
+      n: "05",
       label: "What happens next",
       body: "We pause new billable work on that pack, send an itemized ledger of hours used and unused, confirm the amount, and refund it to the original payment method with written confirmation",
     },
     {
-      n: "07",
-      label: "Cancelling a monthly plan",
-      body: "Ask at least 24 hours before your next renewal date. That stops future renewals, and the unused part of the cycle you already paid for is refundable under the same rules",
-    },
-    {
-      n: "08",
+      n: "06",
       label: "If you disagree with the logged time",
       body: "We review it against the task log with you. Time is never quietly deducted after a refund request",
     },
@@ -570,16 +559,13 @@ export const calculator = {
   tiles: {
     total: "Package total",
     rate: "Effective hourly rate",
-    validity: "Validity or reset",
+    validity: "Validity",
     support: "Support included",
     supportValue: "24/7 human chat and ticket triage",
   },
   validityOnce: "Valid 60 days from purchase",
-  validityMonthly: "Resets each billing cycle, no carryover",
   noteOnce:
     "Valid 60 days from purchase. 24/7 human chat and ticket triage included. Calls and technical work are deducted from these hours.",
-  noteMonthly:
-    "Balance resets each billing cycle, no carryover. Cancel any time to stop future renewals. 24/7 human chat and ticket triage included. Calls and technical work are deducted from these hours.",
   cta: "Continue to checkout",
   ctaNote:
     "These are the seven published packages. For a number of hours that is not listed, pick the nearest package or ask for a custom estimate.",
@@ -594,7 +580,7 @@ export const faq = {
   items: [
     {
       q: "Why is the rate so much lower at 150 hours?",
-      a: "Larger single orders mean less scoping overhead and fewer billing cycles for us. The rate reflects that. It applies to the order you place. It does not apply to past or future orders.",
+      a: "Larger single orders mean less scoping and less order handling for us. The rate reflects that. It applies to the order you place. It does not apply to past or future orders.",
     },
     {
       q: "Am I paying for a person or for a package?",
@@ -618,7 +604,7 @@ export const faq = {
     },
     {
       q: "Do my hours roll over?",
-      a: "One-time packs are valid 60 days from purchase. Monthly plans reset at the start of each billing cycle. Unused hours do not carry forward. That is why the refund request window matters.",
+      a: "Packs are bought one time and are valid 60 days from purchase. Unused hours do not carry forward. That is why the refund request window matters.",
     },
     {
       q: "Is the 24/7 support unlimited?",
@@ -631,10 +617,6 @@ export const faq = {
     {
       q: "How fast will you respond?",
       a: "We do not publish a response-time commitment, because we have not operationalized one. A number we cannot hold is worse than no number. Intake is staffed around the clock.",
-    },
-    {
-      q: "How do I cancel a monthly plan?",
-      a: "Message support from your account or email support@sysorastack.com, at least 24 hours before your next renewal date. Cancelling stops future renewals. It does not refund earlier cycles. The unused hours in the cycle you have paid for can be refunded, as long as you ask before that cycle resets.",
     },
     {
       q: "Can you take over an account somebody else built?",
@@ -678,11 +660,9 @@ export const checkout = {
   plan: {
     step: "Step 1 of 3",
     headline: "Confirm your hours",
-    lead: "Same seven prices for a one-time pack or a monthly plan. You can change this before you pay.",
+    lead: "One-time purchase only. Hours valid 60 days from purchase.",
     next: "Continue to your details",
     validityOnce: "One-time pack. Your hours are valid for 60 days from purchase.",
-    validityMonthly:
-      "Monthly plan. Your balance resets each billing cycle and does not carry over. Cancel any time to stop future renewals.",
   },
   details: {
     step: "Step 2 of 3",
@@ -740,7 +720,6 @@ export const checkout = {
     agreeAnd: " and the ",
     agreePrivacyLink: "privacy policy",
     agreeTail: ".",
-    agreeMonthly: " I understand this plan renews monthly until I cancel.",
     agreeError: "Please accept the terms to continue.",
     back: "Back",
     submit: "Continue to secure payment",
@@ -755,11 +734,11 @@ export const checkout = {
     includedValue: "Included",
     refundTitle: "Unused hours come back",
     refundBody:
-      "Not happy with our work? Get a refund for your unused hours at the rate you paid. Ask before your 60-day pack expires or your monthly cycle resets. Hours already worked are not refundable.",
+      "Not happy with our work? Get a refund for your unused hours at the rate you paid. Ask before your 60-day pack expires. Hours already worked are not refundable.",
     bullets: [
       "You approve the scope before anything is built",
       "No automatic overage, ever",
-      "No contract. Cancel up to 24 hours before renewal",
+      "No contract",
     ],
   },
 } as const;
@@ -869,7 +848,7 @@ export const bookCall = {
 
 export const footer = {
   blurb:
-    "Prepaid GoHighLevel, automation and development hours. $19 an hour, down to $13 at volume. No contract.",
+    "GoHighLevel, automation and development hours. $19 an hour, down to $13 at volume. No contract.",
   badges: ["24/7 human triage", "Unused hours refundable"],
   columns: [
     {
@@ -906,7 +885,6 @@ export const footer = {
       title: "Company",
       links: [
         { label: "About", href: "/about" },
-        { label: "Case studies", href: "/case-studies" },
         { label: "Guides", href: "/guides" },
         { label: "How it runs", href: "#how" },
         { label: "Request an estimate", href: "/request-estimate" },
@@ -920,9 +898,10 @@ export const footer = {
       links: [
         { label: "Terms and conditions", href: "/terms" },
         { label: "Privacy policy", href: "/privacy-policy" },
-        // The policy itself, not the homepage pitch for it: the Pricing
-        // column already links the section at /#refund.
-        { label: "Refund policy", href: "/terms#s-7" },
+        // The page that explains the guarantee, not the clause. Terms
+        // section 7 is one click on from there, for anyone who wants
+        // the contract wording.
+        { label: "Refund policy", href: "/refund-guarantee" },
       ],
     },
   ],

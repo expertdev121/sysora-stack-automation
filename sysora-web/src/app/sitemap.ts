@@ -28,6 +28,7 @@ const PAGES: { path: string; priority: number; freq: "weekly" | "monthly" | "yea
   { path: "/guides", priority: 0.8, freq: "weekly" },
   { path: "/about", priority: 0.7, freq: "monthly" },
   { path: "/request-estimate", priority: 0.7, freq: "monthly" },
+  { path: "/refund-guarantee", priority: 0.6, freq: "yearly" },
   { path: "/book-a-call", priority: 0.6, freq: "monthly" },
   { path: "/contact", priority: 0.5, freq: "monthly" },
   { path: "/privacy-policy", priority: 0.2, freq: "yearly" },

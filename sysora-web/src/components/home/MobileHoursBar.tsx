@@ -16,11 +16,20 @@ import { mobileBar } from "@/content/landing/home";
  * scroll threshold, and it renders hidden on the server so the first
  * paint never flashes a bar over the hero.
  */
-export function MobileHoursBar() {
+export function MobileHoursBar({
+  href = "/pricing#packages",
+  packsId = "packages",
+}: {
+  /** Where the bar sends people. Pages with their own packs use an anchor. */
+  href?: string;
+  /** The section to hide behind. Absent on pages with no packs, and then
+      the bar simply stays visible once the hero is past. */
+  packsId?: string;
+} = {}) {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    const packs = document.getElementById("packages");
+    const packs = document.getElementById(packsId);
     let packsOnScreen = false;
 
     const update = () => setShow(window.scrollY > 500 && !packsOnScreen);
@@ -43,7 +52,7 @@ export function MobileHoursBar() {
       window.removeEventListener("scroll", update);
       observer?.disconnect();
     };
-  }, []);
+  }, [packsId]);
 
   return (
     <div
@@ -56,7 +65,7 @@ export function MobileHoursBar() {
       }
     >
       <Link
-        href="#packages"
+        href={href}
         tabIndex={show ? undefined : -1}
         className="group inline-flex w-full items-center justify-center gap-3 rounded-[12px] bg-home-btn px-[26px] py-[17px] font-jakarta text-[1.02rem] font-extrabold tracking-[-0.005em] text-white no-underline transition-colors duration-200 hover:bg-home-btn-hover"
       >

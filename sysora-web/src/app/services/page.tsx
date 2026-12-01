@@ -1,47 +1,117 @@
-import { ArticleGrid } from "@/components/content/ArticleGrid";
-import { ContentShell, PageCta } from "@/components/content/ContentShell";
-import { services } from "@/content/articles";
-import { PAGES_UPDATED, servicesHub as page } from "@/content/pages";
-import { itemList, pageGraph } from "@/lib/schema";
+import type { Metadata } from "next";
+
+import { formatDate } from "@/components/content/ContentShell";
+import { MobileHoursBar } from "@/components/home/MobileHoursBar";
+import {
+  ClosingBand,
+  HoursButton,
+  IndexList,
+  Intro,
+  NeverNote,
+  PageHero,
+  Panel,
+  PanelTitle,
+  PlusList,
+  SECTION,
+  ScopeSteps,
+  TINT,
+  WRAP,
+} from "@/components/pages/PageBits";
+import { SalesFooter } from "@/components/sales/SalesFooter";
+import { SalesHeader } from "@/components/sales/SalesHeader";
+import { JsonLd } from "@/components/seo/StructuredData";
+import { closing, hero, limits, scope, servicesMeta, work } from "@/content/landing/services-page";
+import { PAGES_UPDATED } from "@/content/pages";
+import { pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
 const PATH = "/services";
 
-export const metadata = pageMetadata({
-  title: page.meta.title,
-  description: page.meta.description,
+export const metadata: Metadata = pageMetadata({
+  title: servicesMeta.title,
+  description: servicesMeta.description,
   path: PATH,
-  og: "services",
 });
 
-/**
- * The services hub. This was a 308 to the homepage after the fixed-price
- * catalogue was retired. It is a real page again, but not the same page:
- * it lists the work and sells it by the hour, with no prices of its own.
- */
 export default function ServicesPage() {
   const crumbs = [{ name: "Services", path: PATH }];
 
   return (
-    <ContentShell
-      graph={pageGraph({
-        path: PATH,
-        name: `${page.meta.title} | Sysora Stack`,
-        description: page.meta.description,
-        type: "CollectionPage",
-        og: "services",
-        crumbs,
-        extra: [itemList(services)],
-      })}
-      trail={crumbs}
-      eyebrow={page.eyebrow}
-      title={page.title}
-      answer={page.answer}
-      updated={PAGES_UPDATED}
-      wide
-    >
-      <ArticleGrid items={services} />
-      <PageCta />
-    </ContentShell>
+    <div id="page" className="overflow-x-clip bg-home-paper font-inter text-home-ink-2">
+      <JsonLd
+        graph={pageGraph({
+          path: PATH,
+          name: `${servicesMeta.title} | Sysora Stack`,
+          description: servicesMeta.description,
+          crumbs,
+        })}
+      />
+      <SalesHeader />
+
+      <main>
+        <PageHero
+          eyebrow={hero.eyebrow}
+          headline={hero.headline}
+          headlineAccent={hero.headlineAccent}
+          lead={hero.lead}
+          cta={{ label: hero.cta, href: "/pricing#packages" }}
+          note={hero.note}
+          facts={hero.facts}
+          factsLabel="How every service works"
+        />
+
+        <section className={SECTION} aria-labelledby="h-svc">
+          <div className={WRAP}>
+            <Intro eyebrow={work.eyebrow} heading={work.heading} id="h-svc" />
+            <IndexList items={work.items} />
+          </div>
+        </section>
+
+        <section className={`${SECTION} ${TINT}`} id="how" aria-labelledby="h-how">
+          <div className={WRAP}>
+            <Intro eyebrow={scope.eyebrow} heading={scope.heading} id="h-how" />
+            <ScopeSteps steps={scope.steps} />
+            <div className="mt-14">
+              <HoursButton href="/pricing#packages">{scope.cta}</HoursButton>
+            </div>
+          </div>
+        </section>
+
+        <section className={SECTION} aria-labelledby="h-not">
+          <div className={WRAP}>
+            <Intro
+              eyebrow={limits.eyebrow}
+              heading={limits.heading}
+              id="h-not"
+              lead={limits.lead}
+            />
+            <div className="mt-12 grid grid-cols-2 items-start gap-[clamp(32px,6vw,88px)] to-860:grid-cols-1">
+              <Panel>
+                <PanelTitle>{limits.dontSellHeading}</PanelTitle>
+                <PlusList items={limits.dontSell} cross />
+              </Panel>
+              <Panel>
+                <PanelTitle>{limits.turnDownHeading}</PanelTitle>
+                <PlusList items={limits.turnDown} cross />
+                <NeverNote lead={limits.neverLead} body={limits.never} />
+              </Panel>
+            </div>
+          </div>
+        </section>
+
+        <ClosingBand
+          heading={closing.heading}
+          lead={closing.lead}
+          cta={{ label: closing.cta, href: "/pricing#packages" }}
+          note={closing.note}
+          unsureBefore={closing.unsureBefore}
+          unsureLabel={closing.unsureLink}
+          unsureHref="/book-a-call"
+        />
+      </main>
+
+      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <MobileHoursBar />
+    </div>
   );
 }

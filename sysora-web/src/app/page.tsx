@@ -50,7 +50,8 @@ export default function Home() {
       className="overflow-x-clip bg-home-paper font-inter text-home-ink-2"
     >
       <HomeStructuredData />
-      <SalesHeader />
+      {/* The homepage has its own packs, so the header points at them. */}
+      <SalesHeader ctaHref="#packages" />
 
       <main>
         <HomeHero />
@@ -67,7 +68,7 @@ export default function Home() {
       </main>
 
       <SalesFooter updated={formatDate(PAGES_UPDATED)} />
-      <MobileHoursBar />
+      <MobileHoursBar href="#packages" />
     </div>
   );
 }

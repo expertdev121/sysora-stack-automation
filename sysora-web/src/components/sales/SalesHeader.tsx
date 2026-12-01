@@ -32,7 +32,7 @@ function resolve(href: string, anchorBase: string): string {
 export function SalesHeader({
   anchorBase = "",
   items = nav,
-  ctaLabel = "Choose Your Hours",
+  ctaLabel = "Choose my hours",
   ctaHref,
 }: {
   anchorBase?: string;
@@ -41,7 +41,10 @@ export function SalesHeader({
   ctaLabel?: string;
   ctaHref?: string;
 }) {
-  const cta = ctaHref ?? `${anchorBase}#packages`;
+  // Most pages have no packs of their own, so the default sends the
+  // reader to the ones on /pricing. Pages that do carry packs pass
+  // their own anchor instead.
+  const cta = ctaHref ?? "/pricing#packages";
   const [stuck, setStuck] = useState(false);
   const [open, setOpen] = useState(false);
 

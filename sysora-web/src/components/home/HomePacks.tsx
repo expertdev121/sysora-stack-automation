@@ -15,13 +15,22 @@ import { packs } from "@/content/landing/sales";
  * figures and the button on one line with the description beneath,
  * rather than seven tall cards that would bury the last pack.
  */
-export function HomePacks() {
+export function HomePacks({
+  id = "packages",
+  eyebrow = packsSection.eyebrow,
+  showUnsure = true,
+}: {
+  /** The anchor the page CTA points at. Two pages call theirs "packs". */
+  id?: string;
+  eyebrow?: string;
+  showUnsure?: boolean;
+} = {}) {
   return (
-    <section id="packages" className="px-5 py-[clamp(72px,10vw,128px)]" aria-labelledby="h-packs">
+    <section id={id} className="px-5 py-[clamp(72px,10vw,128px)]" aria-labelledby="h-packs">
       <div className="mx-auto max-w-[1160px]" id="calculator">
         <div className="flex max-w-[720px] flex-col gap-[18px]">
           <span className="font-jakarta text-[0.78rem] font-bold uppercase tracking-[0.14em] text-home-btn">
-            {packsSection.eyebrow}
+            {eyebrow}
           </span>
           <h2
             id="h-packs"
@@ -109,6 +118,7 @@ export function HomePacks() {
           {packsSection.fineAfter}
         </p>
 
+        {showUnsure && (
         <div className="mt-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-6 border-t border-home-rule pt-8 to-700:grid-cols-1">
           <p className="max-w-[70ch] text-[1rem] leading-[1.65] text-home-ink-2">
             <b className="mb-[6px] block font-jakarta text-[1.15rem] text-home-ink">
@@ -123,6 +133,7 @@ export function HomePacks() {
             {packsSection.unsureLink} →
           </Link>
         </div>
+        )}
       </div>
     </section>
   );

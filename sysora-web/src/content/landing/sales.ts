@@ -39,12 +39,11 @@ export const meta = {
  * reachable from the footer and the pricing page.
  */
 export const nav = [
-  { label: "Packages", href: "#packages" },
   { label: "Services", href: "/services" },
+  { label: "For local businesses", href: "/for/local-business" },
   { label: "For agencies", href: "/for/agencies" },
-  { label: "Case studies", href: "/case-studies" },
-  { label: "Guides", href: "/guides" },
-  { label: "FAQ", href: "#faq" },
+  { label: "Pricing", href: "/pricing" },
+  { label: "About", href: "/about" },
 ] as const;
 
 /**
@@ -899,7 +898,7 @@ export const footer = {
         { label: "Pricing", href: "/pricing" },
         { label: "Packages", href: "#packages" },
         { label: "Calculator", href: "#calculator" },
-        { label: "Refund guarantee", href: "#refund" },
+        { label: "Refund guarantee", href: "/refund-guarantee" },
         { label: "FAQ", href: "#faq" },
       ],
     },

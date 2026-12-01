@@ -15,6 +15,7 @@ import { booking } from "@/content/landing/booking";
 import { contact } from "@/content/landing/contact";
 import { estimate } from "@/content/landing/estimate";
 import { ghlTeam } from "@/content/landing/ghl-team";
+import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/home";
 import { faq, meta, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization } from "@/lib/schema";
 import sitemap from "@/app/sitemap";
@@ -163,12 +164,26 @@ describe("structured data", () => {
   });
 
   it("marks up every homepage question", () => {
-    for (const item of faq.items) expect(home).toContain(JSON.stringify(item.q));
+    for (const item of homepageFaq.items) expect(home).toContain(JSON.stringify(item.q));
   });
 
-  it("carries the founder and the reviews", () => {
+  it("carries the founder and every review the homepage shows", () => {
     expect(home).toContain('"@type":"Person"');
-    expect(home.match(/"@type":"Review"/g)!.length).toBeGreaterThanOrEqual(5);
+    // One node per review on the page, and no extras. A Review in the
+    // markup that a reader cannot find on the page is a claim the page
+    // itself does not make.
+    expect(home.match(/"@type":"Review"/g)!.length).toBe(homepageProof.quotes.length);
+    for (const quote of homepageProof.quotes) {
+      expect(home).toContain(JSON.stringify(quote.quote.replace(/^"|"$/g, "")));
+    }
+  });
+
+  it("does not sell monthly plans on the homepage", () => {
+    expect(home).not.toMatch(/monthly plan|billing cycle/i);
+  });
+
+  it("does not put a reworded review in the homepage markup", () => {
+    expect(home).not.toMatch(/top notch work from Sysora Stack/i);
   });
 
   it("contains no placeholder from the audit", () => {

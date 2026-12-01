@@ -1,6 +1,7 @@
 import { entity, siteConfig } from "@/config/site";
 import { articlePath, type Article, type Faq } from "@/content/articles/types";
 import { PAGES_UPDATED } from "@/content/pages";
+import { faq as homepageFaq, homeMeta, proof } from "@/content/landing/home";
 import {
   calculator,
   faq as homeFaq,
@@ -275,15 +276,30 @@ const graph = (nodes: unknown[]) => ({ "@context": "https://schema.org", "@graph
 
 const HOME_CRUMB = { name: "Home", path: "/" };
 
+/**
+ * The homepage graph describes the homepage, so it is built from the
+ * homepage content rather than from ./sales.
+ *
+ * Two things this fixes. The FAQ node carried the old questions, two of
+ * which described monthly plans the page no longer sells, and Google
+ * asks that FAQ structured data match what a reader can actually see.
+ * And reviewNodes() included a quote rewritten to say "Sysora Stack",
+ * which presents a review of one freelancer as a review of the company.
+ * The three reviews here are the ones on the page, word for word.
+ */
 export function homeGraph() {
   return graph([
     organization(),
     founder(),
     website(),
-    webPage({ path: "/", name: `${meta.title} | ${siteConfig.name}`, description: meta.description }),
+    webPage({
+      path: "/",
+      name: `${homeMeta.title} | ${siteConfig.name}`,
+      description: homeMeta.description,
+    }),
     hoursService(),
-    ...reviewNodes(),
-    faqNode(homeFaq.items, "/"),
+    ...proof.quotes.map((quote, i) => review(`home-${i + 1}`, quote.quote, quote.detail)),
+    faqNode(homepageFaq.items, "/"),
   ]);
 }
 

@@ -1,77 +1,73 @@
 import type { Metadata } from "next";
 
 import { formatDate } from "@/components/content/ContentShell";
-import { ScrollReveal } from "@/components/layout/ScrollReveal";
-import { PAGES_UPDATED } from "@/content/pages";
-import { HomeStructuredData } from "@/components/seo/StructuredData";
-import { AgencyBanner } from "@/components/sales/AgencyBanner";
-import { Audiences } from "@/components/sales/Audiences";
-import { BookCall } from "@/components/sales/BookCall";
-import { Calculator } from "@/components/sales/Calculator";
-import { Costs } from "@/components/sales/Costs";
-import { FinalCta } from "@/components/sales/FinalCta";
-import { HowItRuns } from "@/components/sales/HowItRuns";
-import { MoreReviews } from "@/components/sales/MoreReviews";
-import { Packages } from "@/components/sales/Packages";
-import { PortalPromise } from "@/components/sales/PortalPromise";
-import { RefundGuarantee } from "@/components/sales/RefundGuarantee";
-import { Reviews } from "@/components/sales/Reviews";
-import { Safeguards } from "@/components/sales/Safeguards";
-import { SalesFaq } from "@/components/sales/SalesFaq";
+import { HomeFaq, HomeClosing } from "@/components/home/HomeFaq";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomePacks } from "@/components/home/HomePacks";
+import {
+  HomeAgencyStrip,
+  HomeFit,
+  HomeProblem,
+  HomeProof,
+  HomeSafe,
+  HomeScope,
+  HomeWork,
+} from "@/components/home/HomeSections";
+import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import { SalesFooter } from "@/components/sales/SalesFooter";
 import { SalesHeader } from "@/components/sales/SalesHeader";
-import { SalesHero } from "@/components/sales/SalesHero";
-import { SalesProvider } from "@/components/sales/SalesProvider";
-import { Support } from "@/components/sales/Support";
-import { TrackRecord } from "@/components/sales/TrackRecord";
-import { WhoBuilt } from "@/components/sales/WhoBuilt";
-import { Work } from "@/components/sales/Work";
-import { meta } from "@/content/landing/sales";
+import { HomeStructuredData } from "@/components/seo/StructuredData";
+import { homeMeta } from "@/content/landing/home";
+import { PAGES_UPDATED } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
 
-// `absoluteTitle` because the root layout's title template was not being
-// applied to this segment, so the brand was missing from the one title
-// that matters most. Stating it outright is deterministic.
+/**
+ * The homepage, rebuilt from the December design.
+ *
+ * The header and footer are the shared ones. They are on eight other
+ * pages, so replacing them here would have rebuilt those pages too, and
+ * only the homepage was in scope.
+ *
+ * No SalesProvider: that context exists to share the once/monthly choice
+ * between the packages grid and the calculator, and this page sells
+ * one-time packs only. Nothing here reads it.
+ *
+ * `absoluteTitle` because the root layout's title template was not being
+ * applied to this segment, so the brand was missing from the one title
+ * that matters most. Stating it outright is deterministic.
+ */
 export const metadata: Metadata = pageMetadata({
-  title: meta.title,
-  description: meta.description,
+  title: homeMeta.title,
+  description: homeMeta.description,
   path: "/",
   absoluteTitle: true,
 });
 
 export default function Home() {
   return (
-    <SalesProvider>
-      <div
-        id="page"
-        className="font-sans text-[var(--ink-600)] bg-[var(--surface-0)] overflow-x-clip"
-      >
-        <ScrollReveal rootId="page" />
-        <HomeStructuredData />
-        <AgencyBanner />
-        <SalesHeader />
+    <div
+      id="page"
+      className="overflow-x-clip bg-home-paper font-inter text-home-ink-2"
+    >
+      <HomeStructuredData />
+      <SalesHeader />
 
-        <SalesHero />
-        <Reviews />
-        <Packages />
-        <Safeguards />
-        <TrackRecord />
-        <Work />
-        <Audiences />
-        <Support />
-        <HowItRuns />
-        <PortalPromise />
-        <MoreReviews />
-        <WhoBuilt />
-        <RefundGuarantee />
-        <Costs />
-        <Calculator />
-        <SalesFaq />
-        <FinalCta />
-        <BookCall />
+      <main>
+        <HomeHero />
+        <HomeProblem />
+        <HomeWork />
+        <HomeScope />
+        <HomeProof />
+        <HomeSafe />
+        <HomeFit />
+        <HomePacks />
+        <HomeAgencyStrip />
+        <HomeFaq />
+        <HomeClosing />
+      </main>
 
-        <SalesFooter updated={formatDate(PAGES_UPDATED)} />
-      </div>
-    </SalesProvider>
+      <SalesFooter updated={formatDate(PAGES_UPDATED)} />
+      <MobileHoursBar />
+    </div>
   );
 }

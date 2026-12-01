@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Lato, Roboto, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Inter, Lato, Plus_Jakarta_Sans, Roboto, Space_Grotesk } from "next/font/google";
 
 import { Analytics } from "@/components/seo/Analytics";
 import { siteConfig } from "@/config/site";
@@ -39,6 +39,22 @@ const lato = Lato({
   variable: "--font-lato",
   subsets: ["latin"],
   weight: ["700", "900"],
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  variable: "--font-plus-jakarta",
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  adjustFontFallback: false,
+});
+
+const inter = Inter({
+  variable: "--font-inter-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
   adjustFontFallback: false,
 });
@@ -107,7 +123,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${lato.variable} ${roboto.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${spaceGrotesk.variable} ${lato.variable} ${roboto.variable} ${plusJakarta.variable} ${inter.variable}`}
     >
       <body className="antialiased">
         {children}

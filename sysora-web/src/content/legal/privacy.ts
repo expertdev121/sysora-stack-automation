@@ -93,7 +93,7 @@ export const privacy: LegalDoc = {
             "Create and manage your account, track your hour balance, and provide your hours ledger",
             "Process payments, refunds and chargebacks through Stripe",
             "Respond to chat messages, tickets, calls and emails",
-            "Send service and transactional messages, including receipts, renewal notices, balance alerts and policy updates",
+            "Send service and transactional messages, including receipts, expiry notices, balance alerts and policy updates",
             "Send marketing emails or SMS where you have opted in, and only until you opt out",
             "Protect our systems and yours against fraud, abuse and unauthorized access",
             "Keep business records and meet legal, tax and accounting obligations",
@@ -280,7 +280,7 @@ export const privacy: LegalDoc = {
         },
         {
           k: "p",
-          text: "Transactional messages about your account, your hour balance, your renewals and your active work are not marketing, and they continue while your account is active.",
+          text: "Transactional messages about your account, your hour balance, your purchases and your active work are not marketing, and they continue while your account is active.",
         },
       ],
     },

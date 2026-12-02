@@ -1,4 +1,5 @@
 import { articleUpdated } from "@/content/dates";
+import { serviceForGuide } from "@/content/guide-services";
 
 import { caseStudies } from "./case-studies";
 import { guidesA } from "./guides-a";
@@ -21,7 +22,21 @@ function dated(articles: readonly Article[]): readonly Article[] {
   }));
 }
 
-export const guides: readonly Article[] = dated([...guidesA, ...guidesB]);
+/**
+ * Every guide ends by pointing at the service that does the work it
+ * describes. Appended from the map rather than written into each
+ * article, so the guide-to-service and service-to-guide directions
+ * cannot disagree. Left alone where the article already links it.
+ */
+function withServiceLink(articles: readonly Article[]): readonly Article[] {
+  return articles.map((article) => {
+    const service = serviceForGuide(article.slug);
+    if (!service || article.related.includes(service)) return article;
+    return { ...article, related: [...article.related, service] };
+  });
+}
+
+export const guides: readonly Article[] = withServiceLink(dated([...guidesA, ...guidesB]));
 
 /**
  * Everything the site publishes. The case studies are deliberately

@@ -20,6 +20,7 @@ import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/ho
 import { faq, meta, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import { guideGroups } from "@/content/guide-groups";
+import { GUIDE_SERVICE, serviceForGuide } from "@/content/guide-services";
 import sitemap from "@/app/sitemap";
 
 /**
@@ -297,5 +298,34 @@ describe("the guides index groups every guide", () => {
     expect(groups.map((g) => g.heading), "an unfiled guide fell through").not.toContain(
       "More guides",
     );
+  });
+});
+
+describe("guides and services point at each other", () => {
+  it("sends every guide to the page that does the work", () => {
+    const missing = guides
+      .filter((guide) => {
+        const target = serviceForGuide(guide.slug);
+        return target !== null && !guide.related.includes(target);
+      })
+      .map((guide) => guide.slug);
+    expect(missing).toEqual([]);
+  });
+
+  it("maps every guide to somewhere", () => {
+    const unmapped = guides.filter((guide) => serviceForGuide(guide.slug) === null);
+    expect(unmapped.map((g) => g.slug)).toEqual([]);
+  });
+
+  it("names only services that exist, and guides that exist", () => {
+    const servicePaths = new Set(services.map((s) => `/services/${s.slug}`));
+    const guideSlugs = new Set(guides.map((g) => g.slug));
+
+    for (const [guideSlug, target] of Object.entries(GUIDE_SERVICE)) {
+      expect(guideSlugs, `${guideSlug} is not a guide`).toContain(guideSlug);
+      if (target.startsWith("/services/")) {
+        expect(servicePaths, `${target} is not a service`).toContain(target);
+      }
+    }
   });
 });

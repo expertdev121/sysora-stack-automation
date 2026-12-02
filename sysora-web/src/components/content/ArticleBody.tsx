@@ -1,4 +1,5 @@
 import type { Article, ArticleBlock } from "@/content/articles";
+import { guideSlugsForService } from "@/content/guide-services";
 
 import { FaqList, PageCta, RelatedLinks } from "./ContentShell";
 import { Inline } from "./Inline";
@@ -154,6 +155,17 @@ export function ArticleBody({ article }: { article: Article }) {
       ) : null}
 
       <RelatedLinks paths={article.related} />
+
+      {/* The other direction of the same map: a service lists the guides
+          written about it, so a reader who arrived on the service page
+          can read the detail without going back to the hub. */}
+      {article.kind === "service" && guideSlugsForService(article.slug).length > 0 && (
+        <RelatedLinks
+          title="Guides"
+          paths={guideSlugsForService(article.slug).map((slug) => `/guides/${slug}`)}
+        />
+      )}
+
       <PageCta />
     </>
   );

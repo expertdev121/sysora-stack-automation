@@ -77,11 +77,17 @@ function relatedLabel(path: string): string {
   return article?.title ?? findStaticLabel(path);
 }
 
-export function RelatedLinks({ paths }: { paths: readonly string[] }) {
+export function RelatedLinks({
+  paths,
+  title = "Related reading",
+}: {
+  paths: readonly string[];
+  title?: string;
+}) {
   return (
     <section className="mt-12 border-t-[1.5px] border-[var(--border-faint)] pt-8">
       <h2 className="font-display text-[clamp(20px,2.4vw,24px)] font-bold tracking-[-0.5px] text-[var(--ink-900)]">
-        Related reading
+        {title}
       </h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-1">
         {paths.map((path) => (

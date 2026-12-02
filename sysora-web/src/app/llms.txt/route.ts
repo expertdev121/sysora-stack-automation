@@ -63,6 +63,7 @@ Reviews on this site are client reviews of our founder's work on Upwork, from be
 
 ## Key pages
 - Pricing: ${siteConfig.url}/pricing
+- GoHighLevel help for local businesses: ${siteConfig.url}/gohighlevel-help
 - For local businesses: ${siteConfig.url}/for/local-business
 - For agencies: ${siteConfig.url}/for/agencies
 - Services: ${siteConfig.url}/services

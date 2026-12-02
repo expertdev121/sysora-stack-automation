@@ -104,6 +104,10 @@ export const guidesA: readonly Article[] = [
           "The form language names your brand, the message purpose, frequency, message and data rates, and how to opt out.",
         ],
       },
+      {
+        k: "p",
+        text: "If you'd rather hand this over, [send it to us](/gohighlevel-help) and we'll scope it for free.",
+      },
     ],
     faq: [
       {
@@ -479,6 +483,10 @@ export const guidesA: readonly Article[] = [
         k: "p",
         text: "If the workflow stays quiet, use the [troubleshooting guide](/guides/gohighlevel-workflow-not-triggering).",
       },
+      {
+        k: "p",
+        text: "If you'd rather hand this over, [send it to us](/gohighlevel-help) and we'll scope it for free.",
+      },
     ],
     faq: [
       {
@@ -556,6 +564,10 @@ export const guidesA: readonly Article[] = [
       {
         k: "p",
         text: "When several workflows contact the same person, or when nobody knows why a workflow exists. Tracing that kind of account is the job. It comes out of [prepaid hours](/pricing), and we scope it first.",
+      },
+      {
+        k: "p",
+        text: "If you'd rather hand this over, [send it to us](/gohighlevel-help) and we'll scope it for free.",
       },
     ],
     faq: [

@@ -66,6 +66,20 @@ export function HoursButton({
   );
 }
 
+/** An outbound reference, for a vendor page a platform fact comes from. */
+export function SourceLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="nofollow noopener"
+      className="text-home-btn underline"
+    >
+      {children}
+    </a>
+  );
+}
+
 export function Eyebrow({ children, onForest = false }: { children: string; onForest?: boolean }) {
   return (
     <span
@@ -114,7 +128,8 @@ export function Intro({
   lead,
   onForest = false,
 }: {
-  eyebrow: string;
+  /** Absent where the brief gives a section a heading and no label. */
+  eyebrow?: string;
   heading: string;
   id?: string;
   lead?: string;
@@ -122,7 +137,7 @@ export function Intro({
 }) {
   return (
     <div className="flex max-w-[720px] flex-col gap-[18px]">
-      <Eyebrow onForest={onForest}>{eyebrow}</Eyebrow>
+      {eyebrow && <Eyebrow onForest={onForest}>{eyebrow}</Eyebrow>}
       <Heading id={id} onForest={onForest}>
         {heading}
       </Heading>
@@ -150,8 +165,11 @@ export function PageHero({
   headline,
   headlineAccent,
   lead,
+  afterLead,
   cta,
+  secondary,
   note,
+  below,
   facts,
   factsLabel = "At a glance",
   children,
@@ -160,8 +178,15 @@ export function PageHero({
   headline: string;
   headlineAccent?: string;
   lead: string;
+  /** A sentence that closes the intro, where it carries a link. */
+  afterLead?: ReactNode;
   cta?: { label: string; href: string };
-  note?: string;
+  /** The second way in, beside the button rather than instead of it. */
+  secondary?: { label: string; href: string };
+  /** A node rather than a string, because the small print carries links. */
+  note?: ReactNode;
+  /** One quieter line under the hero copy, for a reader this page is not for. */
+  below?: ReactNode;
   facts?: readonly { label: string; value: string }[];
   factsLabel?: string;
   children?: ReactNode;
@@ -183,9 +208,19 @@ export function PageHero({
             {headlineAccent && <em className="not-italic text-home-btn">{headlineAccent}</em>}
           </h1>
           <p className="max-w-[60ch] text-[1.15rem] leading-[1.65] text-home-ink-2">{lead}</p>
+          {afterLead && (
+            <p className="max-w-[60ch] text-[1.15rem] leading-[1.65] text-home-ink-2">
+              {afterLead}
+            </p>
+          )}
           {cta && (
             <div className="flex flex-col items-start gap-[10px]">
               <HoursButton href={cta.href}>{cta.label}</HoursButton>
+              {secondary && (
+                <p className="text-[0.95rem] leading-[1.65]">
+                  <QuietLink href={secondary.href}>{secondary.label} →</QuietLink>
+                </p>
+              )}
               {note && (
                 <p className="max-w-[50ch] text-[0.9rem] leading-[1.65] text-home-ink-3">{note}</p>
               )}
@@ -193,6 +228,11 @@ export function PageHero({
           )}
           {!cta && note && (
             <p className="max-w-[50ch] text-[0.9rem] leading-[1.65] text-home-ink-3">{note}</p>
+          )}
+          {below && (
+            <p className="max-w-[60ch] border-t border-home-rule pt-5 text-[0.88rem] leading-[1.65] text-home-ink-3">
+              {below}
+            </p>
           )}
         </div>
 
@@ -310,25 +350,38 @@ export function Vault({
   eyebrow,
   heading,
   terms,
+  quoted = false,
   linkLabel,
   linkHref,
 }: {
-  eyebrow: string;
+  /** Absent where the page introduces the panel in its own prose. */
+  eyebrow?: string;
   /** Absent where the page already carries the promise in its own H2. */
   heading?: string;
   terms: string;
+  /**
+   * Marks the text as a quotation rather than our own wording. Set where
+   * the panel reproduces the Terms verbatim, so the markup says so too.
+   */
+  quoted?: boolean;
   linkLabel: string;
   linkHref: string;
 }) {
+  const body = "text-[0.93rem] leading-[1.7] text-home-ink-2";
+
   return (
     <div className="flex flex-col gap-[18px] rounded-[22px] border border-home-rule border-l-4 border-l-home-btn bg-home-mint p-[clamp(28px,4vw,44px)]">
-      <Eyebrow>{eyebrow}</Eyebrow>
+      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
       {heading && (
         <h3 className="font-jakarta text-[clamp(1.4rem,2.4vw,1.8rem)] font-bold leading-[1.2] tracking-[-0.01em] text-home-forest">
           {heading}
         </h3>
       )}
-      <p className="text-[0.93rem] leading-[1.7] text-home-ink-2">{terms}</p>
+      {quoted ? (
+        <blockquote className={`m-0 ${body}`}>{terms}</blockquote>
+      ) : (
+        <p className={body}>{terms}</p>
+      )}
       <p>
         <QuietLink href={linkHref}>{linkLabel} →</QuietLink>
       </p>
@@ -354,7 +407,7 @@ export function FaqBlock({
   items,
   tinted = false,
 }: {
-  eyebrow: string;
+  eyebrow?: string;
   heading: string;
   id?: string;
   items: readonly FaqItem[];
@@ -410,7 +463,8 @@ export function ClosingBand({
   heading: string;
   lead: string;
   cta: { label: string; href: string };
-  note?: string;
+  /** A node rather than a string, because the small print carries links. */
+  note?: ReactNode;
   unsureBefore?: string;
   unsureLabel?: string;
   unsureHref?: string;

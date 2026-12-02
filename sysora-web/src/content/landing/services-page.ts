@@ -20,6 +20,13 @@ export const hero = {
   headlineAccent: "all paid from the same hours",
   lead: "You buy hours once and spend them on whatever your list needs, from a missed-call text-back to a full move into GoHighLevel. Every task is scoped first, and nothing starts until you approve it.",
   cta: "Choose my hours",
+  /**
+   * Added 2 December 2026. This hub is a catalogue, and a reader with
+   * one broken thing should not have to pick a category first.
+   */
+  helpBefore: "If something is stuck in your account, start with ",
+  helpLink: "GoHighLevel help",
+  helpAfter: ".",
   note: "One-time packs from $95 for 5 hours. No contract.",
   facts: [
     { label: "Scoping a task", value: "Free" },

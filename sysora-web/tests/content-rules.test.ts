@@ -41,19 +41,37 @@ function contentFiles(dir = CONTENT): string[] {
  * the source, as in `quote: '"Genuinely top notch work"'`. That is a
  * client speaking, and a client's own words are reproduced verbatim or
  * not at all, so the style rules do not apply to them.
+ *
+ * A web address and the title of a source we cite are verbatim for the
+ * same reason. The house rule is that a platform fact names a vendor
+ * source on the page, and a source is named as its publisher named it
+ * or it is not a source. The HighLevel help-centre article that
+ * /gohighlevel-help cites is called "HighLevel Support Journey", and
+ * "journey" is a banned word, so both the title and its URL would fail
+ * a check meant for sentences we wrote. Only `sourceLabel`, a field
+ * that holds nothing but a third party's own title, and URLs are
+ * treated this way. Nothing we wrote is exempted.
  */
+const URL_LITERAL = /^https?:\/\//;
+const VERBATIM_FIELD = /^sourceLabel\s*:/;
+
 function stringLiterals(source: string): { line: number; text: string; quoted: boolean }[] {
   const out: { line: number; text: string; quoted: boolean }[] = [];
   source.split("\n").forEach((line, i) => {
     const trimmed = line.trim();
     if (trimmed.startsWith("*") || trimmed.startsWith("//")) return;
+    const cited = VERBATIM_FIELD.test(trimmed);
     for (const m of line.matchAll(/"((?:[^"\\]|\\.){12,})"/g)) {
       const before = line[m.index! - 1];
       const after = line[m.index! + m[0].length];
       out.push({
         line: i + 1,
         text: m[1],
-        quoted: (before === "'" && after === "'") || m[1].trimStart().startsWith("“"),
+        quoted:
+          (before === "'" && after === "'") ||
+          m[1].trimStart().startsWith("“") ||
+          URL_LITERAL.test(m[1]) ||
+          cited,
       });
     }
   });

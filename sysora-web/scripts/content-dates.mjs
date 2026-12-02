@@ -33,6 +33,10 @@ const PAGES = {
   "/": ["src/app/page.tsx", "src/content/landing/home.ts"],
   "/pricing": ["src/app/pricing/page.tsx", "src/content/landing/pricing-page.ts"],
   "/services": ["src/app/services/page.tsx", "src/content/pages.ts"],
+  "/gohighlevel-help": [
+    "src/app/gohighlevel-help/page.tsx",
+    "src/content/landing/ghl-help-page.ts",
+  ],
   "/for/agencies": ["src/app/for/agencies/page.tsx", "src/content/landing/agencies-page.ts"],
   "/for/local-business": [
     "src/app/for/local-business/page.tsx",

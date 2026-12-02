@@ -266,8 +266,8 @@ place: `src/app/layout.tsx` loads **seven** families through
 Plus Jakarta Sans and Inter, so every build fetches all seven over the
 network and compiles them through Turbopack's font loader. Seven
 families is seven chances for the build to fail at something no commit
-controls. See the note at the end of this section about how many of
-them are actually used.
+controls. All seven do render somewhere, so none is simply removable,
+see [Which font renders where](#which-font-renders-where).
 
 On a locked-down Windows machine, two of them:
 
@@ -312,53 +312,59 @@ gh run rerun <run-id> --failed
 Treat it as real once it fails twice on the same SHA, or once a step
 other than Build fails.
 
-### Five of the seven fonts may not be doing anything
+### Which font renders where
 
-Unverified, and worth half an hour with the rendered page before anyone
-acts on it. Flagged here because it bears on the build fragility above.
+All seven render. Measured on the live site on 2 December 2026, by
+comparing each heading's rendered width against the same string forced
+into each candidate family, so this is observation rather than
+inference.
 
-`layout.tsx` puts all seven `.variable` classes on `<html>`, so all
-seven custom properties are defined: `--font-geist-sans`,
-`--font-geist-mono`, `--font-space-grotesk`, `--font-lato`,
-`--font-roboto`, `--font-plus-jakarta`, `--font-inter-sans`.
+`next/font/google` registers each family under its **plain name**, so
+`--font-geist-sans` holds `"Geist", "Geist Fallback"` and a stylesheet
+asking for `font-family: "Geist", system-ui` resolves to the real font.
+Asking by bare name is fine and is what most of `globals.css` does.
 
-`globals.css` reads only two of them:
+Which font you get depends on which generation of page you are on,
+because the two share `globals.css` and set headings differently.
 
-```css
---font-jakarta: var(--font-plus-jakarta), "Geist", system-ui, ...;
---font-inter:   var(--font-inter-sans),  "Geist", system-ui, ...;
-```
+| Page group | Body | Headings |
+| --- | --- | --- |
+| The December pages: `/`, `/about`, `/pricing`, `/services`, `/refund-guarantee`, `/for/*`, `/book-a-call`, `/request-estimate` | Geist | Plus Jakarta Sans, via `.font-jakarta`, plus Inter on body copy via `.font-inter` |
+| Articles and legal: `/terms`, `/privacy-policy`, `/guides`, `/guides/*`, `/services/*`, `/contact` | Geist | Space Grotesk on `h1`/`h2` via `.font-display`, Roboto on `h3` to `h6` from the base rule |
+| `/checkout/hours` | Geist | **Lato** |
 
-The other five are asked for by **bare family name** instead:
+Geist Mono appears on all of them, from `--font-mono`.
 
-```css
---font-sans:       "Geist", system-ui, ...;
---font-mono:       "Geist Mono", ui-monospace, ...;
---font-display:    "Space Grotesk", "Geist", system-ui, sans-serif;
---font-heading:    "Lato", "Geist", system-ui, ...;
---font-subheading: "Roboto", "Geist", system-ui, ...;
-```
+The base rules in `globals.css` are `h1,h2 { var(--font-heading) }`,
+which is Lato, and `h3,h4,h5,h6 { var(--font-subheading) }`, which is
+Roboto. The December components override the first with `.font-jakarta`
+and the article pages override it with `.font-display`, which is why
+Lato almost never wins.
 
-`next/font` emits its `@font-face` under a generated family name and
-hands it to you through the variable. It does not register the literal
-string `"Geist"`, so `font-family: "Geist", system-ui` plausibly falls
-straight through to `system-ui` unless the reader happens to have Geist
-installed. `--font-sans` is the body font and `--font-heading` is every
-`h1` to `h6`, so if this is right it is most of the page.
+**`/checkout/hours` is the exception, and it looks like an oversight.**
+Its `<h1>Confirm your hours</h1>` is the only heading on the public
+site with no font utility class, so it falls through to the base rule
+and renders in Lato, a typeface used nowhere else. `.font-heading`,
+the utility that would select Lato deliberately, appears **zero** times
+across all sixteen public pages. Measured: that h1 renders 299.64px
+wide, exactly matching the string forced into Lato, against 333.52px
+for Geist and 328.92px for `system-ui`.
 
-Measure it rather than reasoning about it, which is this repository's
-own rule for design work:
+So this is a one-line visual inconsistency rather than a dead font.
+Deciding whether that heading should be Jakarta like the rest of the
+funnel is the owner's call, so it is not changed here.
 
-```js
-getComputedStyle(document.body).fontFamily
-document.fonts.check('1em Geist')
-```
+Two warnings if you re-measure this:
 
-If it is confirmed, the fix is to consume the variables the way
-`--font-jakarta` already does, and to drop whichever families turn out
-to be unused. That removes network fetches from the build as a side
-effect. It is a visual change to the live site, so it needs the owner,
-and it is not done here.
+- **`document.fonts.check()` lies here.** `next/font` splits each
+  family into subsets with `unicode-range`, and `check()` with no text
+  argument tests a space character, which can fall outside a loaded
+  subset. It reported Lato absent on a page that demonstrably renders
+  it. Compare widths, or call `document.fonts.load()` first.
+- **Probing loads fonts.** Measuring a family on a canvas or calling
+  `check()` can trigger its download, so read the loaded state before
+  doing anything else, on a fresh page load.
+
 
 ### What the tests cover
 

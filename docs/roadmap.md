@@ -102,21 +102,31 @@ the list, which exports of `sales.ts` are live, and
 `scripts/unreferenced.mjs` to check. Decide whether to delete it or
 keep it, but do not let the next person discover it by accident.
 
-### The build fetches seven font families, and may use two
-`src/app/layout.tsx` loads seven families through `next/font/google`.
-`globals.css` consumes two of them through their CSS variables and asks
-for the other five by bare family name, which `next/font` does not
-register, so the body and heading fonts may be falling through to
-`system-ui`.
+### One heading on the site is in a typeface used nowhere else
+`/checkout/hours` renders `<h1>Confirm your hours</h1>` in **Lato**.
+It is the only heading on the public site with no font utility class,
+so it falls through the base `h1,h2 { var(--font-heading) }` rule
+instead of being set like the rest of the funnel. The `.font-heading`
+utility that would pick Lato on purpose is used zero times across all
+sixteen public pages.
 
-Two consequences. The build depends on seven network fetches and
-Turbopack's font loader, which is the one step that fails on a good
-commit, see
-[operations.md](operations.md#the-build-step-is-the-fragile-one). And
-the site may not be using the typefaces it was designed in.
+Measured on the live site, not inferred, on 2 December 2026. Every
+other page uses Plus Jakarta Sans or Space Grotesk for headings. See
+[operations.md](operations.md#which-font-renders-where).
 
-Unverified. Measure the rendered page before changing anything, and
-treat the fix as a visual change that needs the owner.
+Almost certainly a class missed during the December rebuild. One line
+to fix, and it changes what a customer sees at the top of the
+checkout, so it wants the owner rather than a drive-by edit.
+
+### The build fetches seven font families
+`src/app/layout.tsx` loads seven through `next/font/google`, so every
+build depends on seven network fetches and Turbopack's font loader.
+That is the one step that fails on a commit that is fine, see
+[operations.md](operations.md#the-build-step-is-the-fragile-one).
+
+All seven do render somewhere, so none can simply be dropped.
+Self-hosting them would take the network out of the build, which is a
+performance and licensing decision rather than a tidy-up.
 
 ### The GoHighLevel read API is unwired
 `src/lib/sales/ghl-api.ts` works and nothing imports it, because the

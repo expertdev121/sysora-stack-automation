@@ -101,11 +101,16 @@ export async function ghlGet<T = unknown>(
   }
 }
 
-/** The location's email templates, newest first. */
+/**
+ * The location's email templates, newest first.
+ *
+ * The array is called `builders`, not `templates`, whatever the endpoint
+ * name suggests.
+ */
 export async function ghlEmailTemplates(limit = 20) {
   return ghlGet<{
-    templates?: { id: string; name: string; updatedAt?: string }[];
-    total?: number;
+    builders?: { id: string; name: string; updatedAt?: string; parentId?: string }[];
+    total?: { count?: number }[] | number;
   }>("/emails/builder", { limit, sortByDate: "desc" });
 }
 

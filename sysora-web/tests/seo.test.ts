@@ -19,6 +19,7 @@ import { ghlTeam } from "@/content/landing/ghl-team";
 import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/home";
 import { faq, meta, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
+import { guideGroups } from "@/content/guide-groups";
 import sitemap from "@/app/sitemap";
 
 /**
@@ -283,5 +284,18 @@ describe("the entity markup makes no claim the page cannot", () => {
   it("uses the ids the rest of the graph references", () => {
     expect(text).toContain("/#org");
     expect(text).toContain("/about#nikhil");
+  });
+});
+
+describe("the guides index groups every guide", () => {
+  it("files all fourteen, with none duplicated and none stranded", () => {
+    const groups = guideGroups();
+    const shown = groups.flatMap((group) => group.items.map((item) => item.slug));
+
+    expect(new Set(shown).size, "a guide appears twice").toBe(shown.length);
+    expect([...shown].sort()).toEqual([...guides.map((g) => g.slug)].sort());
+    expect(groups.map((g) => g.heading), "an unfiled guide fell through").not.toContain(
+      "More guides",
+    );
   });
 });

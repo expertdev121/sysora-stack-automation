@@ -1,6 +1,7 @@
 import { ArticleGrid } from "@/components/content/ArticleGrid";
 import { ContentShell, PageCta } from "@/components/content/ContentShell";
 import { guides } from "@/content/articles";
+import { guideGroups } from "@/content/guide-groups";
 import { PAGES_UPDATED, guidesHub as page } from "@/content/pages";
 import { itemList, pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -35,7 +36,14 @@ export default function GuidesPage() {
       updated={PAGES_UPDATED}
       wide
     >
-      <ArticleGrid items={guides} />
+      {guideGroups().map((group) => (
+        <section key={group.heading} className="mt-12 first:mt-9">
+          <h2 className="font-display text-[22px] font-bold leading-[1.25] text-[var(--ink-900)]">
+            {group.heading}
+          </h2>
+          <ArticleGrid items={group.items} />
+        </section>
+      ))}
       <PageCta />
     </ContentShell>
   );

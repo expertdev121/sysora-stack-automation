@@ -32,6 +32,7 @@ const PAGES = [
   "",
   "/pricing",
   "/services",
+  "/gohighlevel-help",
   "/for/agencies",
   "/for/local-business",
   "/guides",

@@ -73,6 +73,12 @@ export const problem = {
     ". Nobody texts back, and by the time someone at the front desk sees it the next afternoon, that lead has gone cold. Calls go to voicemail with no text-back, the pipeline has contacts nobody has touched in weeks, and the booking calendar still isn't connected to anything.",
   after:
     "You know the software can do all of it. You don't have the evenings to learn workflows and triggers, and a full-time hire means a salary every month, whether there's work that month or not.",
+  /**
+   * Added 2 December 2026. This section describes the slow version of
+   * the problem, and some readers arrive with the fast one, so it ends
+   * with the way to /gohighlevel-help.
+   */
+  helpLink: "Something in your account broken right now: see GoHighLevel help",
 } as const;
 
 export const work = {

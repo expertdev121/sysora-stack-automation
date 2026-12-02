@@ -46,6 +46,13 @@ export const problem = {
     ". The missed-call text-back was never switched on, the pipeline has contacts nobody has touched in weeks, and every time you open the workflow builder you lose an evening to triggers and settings.",
   after:
     "Hiring someone full-time to sort it out means a salary every month, whether there's work that month or not. Hours let you pay for the fixes on your list, and you approve each one before it starts.",
+  /**
+   * Added 2 December 2026. This page is for a reader deciding what to
+   * build. Someone whose account broke today wants /gohighlevel-help.
+   */
+  helpBefore: "If something is broken today, start with ",
+  helpLink: "GoHighLevel help",
+  helpAfter: ".",
 } as const;
 
 export const work = {

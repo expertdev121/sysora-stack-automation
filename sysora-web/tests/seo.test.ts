@@ -16,8 +16,9 @@ import { booking } from "@/content/landing/booking";
 import { contact } from "@/content/landing/contact";
 import { estimate } from "@/content/landing/estimate";
 import { ghlTeam } from "@/content/landing/ghl-team";
-import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/home";
-import { faq, meta, packs } from "@/content/landing/sales";
+import { ghlHelpMeta } from "@/content/landing/ghl-help-page";
+import { faq as homepageFaq, homeMeta, proof as homepageProof } from "@/content/landing/home";
+import { faq, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import { guideGroups } from "@/content/guide-groups";
 import { GUIDE_SERVICE, guideSlugsForService, serviceForGuide } from "@/content/guide-services";
@@ -63,8 +64,16 @@ function resolves(href: string): boolean {
   });
 }
 
+/**
+ * The title and description each page actually renders. "home" used to
+ * read `meta` in ./landing/sales, which no page has used since the
+ * December rebuild, so the one title that matters most was never length
+ * checked. It reads `homeMeta` now, which is what /page.tsx passes to
+ * pageMetadata, and the unused export is gone.
+ */
 const PAGES: { name: string; title: string; description: string }[] = [
-  { name: "home", ...meta },
+  { name: "home", ...homeMeta },
+  { name: "ghl help", ...ghlHelpMeta },
   { name: "services", ...servicesHub.meta },
   { name: "guides", ...guidesHub.meta },
   { name: "case studies", ...caseStudiesHub.meta },

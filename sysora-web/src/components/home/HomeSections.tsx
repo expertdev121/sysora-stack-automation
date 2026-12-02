@@ -73,6 +73,14 @@ export function HomeProblem() {
           <p className="mt-6 max-w-[58ch] text-[1.1rem] leading-[1.65] text-home-on-forest-2">
             {problem.after}
           </p>
+          <p className="mt-6">
+            <Link
+              href="/gohighlevel-help"
+              className="font-jakarta font-bold text-home-on-forest no-underline [background:linear-gradient(var(--home-emerald),var(--home-emerald))_0_100%/100%_2px_no-repeat] pb-[2px] transition-[background-size] duration-[250ms] hover:[background-size:0_2px] hover:[background-position:100%_100%]"
+            >
+              {problem.helpLink} →
+            </Link>
+          </p>
         </div>
       </div>
     </section>

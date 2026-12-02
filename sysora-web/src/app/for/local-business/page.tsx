@@ -100,6 +100,13 @@ export default function LocalBusinessPage() {
               <p className="mt-6 max-w-[58ch] text-[1.1rem] leading-[1.65] text-home-on-forest-2">
                 {problem.after}
               </p>
+              <p className="mt-6 max-w-[58ch] text-[1.1rem] leading-[1.65] text-home-on-forest-2">
+                {problem.helpBefore}
+                <Link href="/gohighlevel-help" className="text-home-emerald underline">
+                  {problem.helpLink}
+                </Link>
+                {problem.helpAfter}
+              </p>
             </div>
           </div>
         </section>

@@ -2,7 +2,7 @@ import { entity, siteConfig } from "@/config/site";
 import { articlePath, type Article, type Faq } from "@/content/articles/types";
 import { pageUpdated } from "@/content/dates";
 import { faq as homepageFaq, homeMeta } from "@/content/landing/home";
-import { packs } from "@/content/landing/sales";
+import { packs, type Pack } from "@/content/landing/sales";
 import { ogImage, type OgKind } from "@/lib/seo";
 
 /**
@@ -221,6 +221,31 @@ export function breadcrumbs(trail: readonly { name: string; path: string }[]) {
   };
 }
 
+/**
+ * The Offer nodes for a set of packs, read from `packs`.
+ *
+ * One builder, so a Service node that quotes three packs and the one
+ * that quotes all seven cannot describe the same pack differently. Pass
+ * a subset to quote fewer.
+ */
+export function packOffers(list: readonly Pack[] = packs) {
+  return list.map((pack) => ({
+    "@type": "Offer",
+    name: `${pack.hours} prepaid hours`,
+    price: pack.price.toFixed(2),
+    priceCurrency: "USD",
+    availability: "https://schema.org/InStock",
+    url: `${url}/pricing`,
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: pack.rate.toFixed(2),
+      priceCurrency: "USD",
+      unitCode: "HUR",
+      description: `$${pack.rate} an hour at ${pack.hours} hours`,
+    },
+  }));
+}
+
 function hoursService() {
   return {
     "@type": "Service",
@@ -231,21 +256,7 @@ function hoursService() {
     areaServed: { "@type": "Country", name: "United States" },
     description:
       "Prepaid hours of GoHighLevel, automation and development work. No contract, unused hours refundable.",
-    offers: packs.map((pack) => ({
-      "@type": "Offer",
-      name: `${pack.hours} prepaid hours`,
-      price: pack.price.toFixed(2),
-      priceCurrency: "USD",
-      availability: "https://schema.org/InStock",
-      url: `${url}/pricing`,
-      priceSpecification: {
-        "@type": "UnitPriceSpecification",
-        price: pack.rate.toFixed(2),
-        priceCurrency: "USD",
-        unitCode: "HUR",
-        description: `$${pack.rate} an hour at ${pack.hours} hours`,
-      },
-    })),
+    offers: packOffers(),
   };
 }
 
@@ -321,6 +332,34 @@ export function aboutGraph(name: string, description: string) {
 
 export function pricingExtra() {
   return [hoursService()];
+}
+
+/**
+ * The Service node for /gohighlevel-help.
+ *
+ * Narrower than the one on /pricing: it describes the troubleshooting
+ * and fix work this page asks for, and it quotes only the three packs
+ * the page shows, through the same offer builder, so the markup and the
+ * rail cannot disagree. No FAQPage node, because the page carries no
+ * claim that needs one and Google shows those for few sites now.
+ */
+export function ghlHelpExtra(path: string) {
+  const pageUrl = absolute(path);
+  const shown = new Set([5, 10, 25]);
+
+  return [
+    {
+      "@type": "Service",
+      "@id": `${pageUrl}#service`,
+      name: "GoHighLevel help for local businesses",
+      serviceType: "GoHighLevel troubleshooting, fixes and setup",
+      provider: orgRef,
+      areaServed: { "@type": "Country", name: "United States" },
+      audience: { "@type": "BusinessAudience", name: "US local businesses on GoHighLevel" },
+      url: pageUrl,
+      offers: packOffers(packs.filter((pack) => shown.has(pack.hours))),
+    },
+  ];
 }
 
 /** A hub's list of what it links to, in display order. */

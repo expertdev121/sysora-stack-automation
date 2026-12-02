@@ -27,11 +27,12 @@ export const packs: Pack[] = [
 /** Index of the pack the calculator opens on. */
 export const DEFAULT_PACK = 3;
 
-export const meta = {
-  title: "GoHighLevel & Automation Hours From $13/hr",
-  description:
-    "GoHighLevel and automation hours from $13/hr, and unused hours are refundable. No contract. Send the list, approve the scope, and we work through it.",
-} as const;
+/*
+ * `meta` used to live here, titled "GoHighLevel & Automation Hours From
+ * $13/hr". No page has rendered it since the December rebuild: the
+ * homepage passes `homeMeta` from ./home. It is removed rather than left
+ * as a second, stale answer to what the homepage's title is.
+ */
 
 /**
  * The header. It was all in-page anchors, so nothing in it could pass a
@@ -864,6 +865,7 @@ export const footer = {
     {
       title: "Services",
       links: [
+        { label: "GoHighLevel help", href: "/gohighlevel-help" },
         { label: "GoHighLevel setup", href: "/services/gohighlevel-setup-and-rebuild" },
         { label: "A2P 10DLC registration", href: "/services/a2p-10dlc-registration" },
         { label: "Funnels and websites", href: "/services/funnels-and-websites" },

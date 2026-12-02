@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
@@ -52,6 +53,15 @@ export default function ServicesPage() {
           headline={hero.headline}
           headlineAccent={hero.headlineAccent}
           lead={hero.lead}
+          afterLead={
+            <>
+              {hero.helpBefore}
+              <Link href="/gohighlevel-help" className="text-home-btn underline">
+                {hero.helpLink}
+              </Link>
+              {hero.helpAfter}
+            </>
+          }
           cta={{ label: hero.cta, href: "/pricing#packages" }}
           note={hero.note}
           facts={hero.facts}

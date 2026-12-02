@@ -50,6 +50,14 @@ const nextConfig: NextConfig = {
       { source: "/case-studies/:slug*", destination: "/about", permanent: true },
       { source: "/blog", destination: "/guides", permanent: true },
       { source: "/blog/:slug*", destination: "/guides", permanent: true },
+      // Search Console reports both of these as 404s. /ai-employees was
+      // the old name for the AI agents service, so it keeps its page.
+      // /compare was a comparison section that was never written, and
+      // has nowhere more specific to go than the homepage.
+      { source: "/ai-employees", destination: "/services/ai-agents", permanent: true },
+      { source: "/ai-employees/:slug*", destination: "/services/ai-agents", permanent: true },
+      { source: "/compare", destination: "/", permanent: true },
+      { source: "/compare/:slug*", destination: "/", permanent: true },
     ];
   },
 };

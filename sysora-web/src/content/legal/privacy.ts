@@ -11,7 +11,8 @@ export const privacy: LegalDoc = {
   eyebrow: "Legal",
   title: "Privacy Policy",
   lead: "How Sysora Stack collects, uses, shares and protects personal information.",
-  updated: "15 October 2026",
+  /** The policy itself last changed in commit 2814604, on 1 December 2026. */
+  updated: "1 December 2026",
   tocTitle: "On this page",
   backToTop: "Back to top",
   intro: [

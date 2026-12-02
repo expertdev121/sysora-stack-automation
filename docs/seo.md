@@ -1,7 +1,16 @@
 # Search and AI visibility
 
 Tracks the GEO and SEO audit of 30 October 2026. Last reviewed
-2 November 2026.
+2 December 2026.
+
+**Changed since the audit.** The case studies are off the site as of
+1 December 2026, 302'd to `/about` and held out of `allArticles`, so
+the audit's page count and its internal-linking plan both assumed four
+pages that no longer resolve. See
+[decisions.md](decisions.md#the-case-studies-are-off-the-site-as-a-302).
+The homepage and eight inner pages were also rebuilt from the December
+design, and the homepage graph is now built from
+`src/content/landing/home.ts` rather than from `sales.ts`.
 
 ## How it is built
 
@@ -59,7 +68,7 @@ originally chose the old slug, so put it back if a campaign depends on it.
 | Phone, street address, founding date | `entity.telephone`, `entity.streetAddress`, `entity.foundingDate` |
 | LinkedIn company page, GoodFirms, Clutch, Upwork agency, G2 | Add each URL to `entity.companyProfiles`, using one identical name and address |
 | Answering questions on Reddit and in the HighLevel community | Under the founder's real name, linking to the relevant guide |
-| Client permission for the case studies | The FAQ promises not to publish a client's project without it. They use only the public record, but it is the owner's call whether that is enough |
+| Client permission for the case studies | The FAQ promises not to publish a client's project without it. They use only the public record, but it is the owner's call whether that is enough. **The pages are now off the site, so this is what unblocks putting them back**, not a condition on something live |
 
 ## Not done, because it is not possible yet
 

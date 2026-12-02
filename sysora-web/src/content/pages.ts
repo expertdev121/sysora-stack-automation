@@ -6,8 +6,6 @@
  * sales.ts, and the rules around them from `packages` and `refund` there.
  */
 
-export const PAGES_UPDATED = "2026-11-01";
-
 export const servicesHub = {
   meta: {
     title: "GoHighLevel and Automation Services",

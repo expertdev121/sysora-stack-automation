@@ -2,7 +2,7 @@ import { ArticleGrid } from "@/components/content/ArticleGrid";
 import { ContentShell, PageCta } from "@/components/content/ContentShell";
 import { guides } from "@/content/articles";
 import { guideGroups } from "@/content/guide-groups";
-import { PAGES_UPDATED, guidesHub as page } from "@/content/pages";
+import { guidesHub as page } from "@/content/pages";
 import { itemList, pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -33,7 +33,6 @@ export default function GuidesPage() {
       eyebrow={page.eyebrow}
       title={page.title}
       answer={page.answer}
-      updated={PAGES_UPDATED}
       wide
     >
       {guideGroups().map((group) => (

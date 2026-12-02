@@ -1,6 +1,6 @@
 import { entity, siteConfig } from "@/config/site";
 import { articlePath, type Article, type Faq } from "@/content/articles/types";
-import { PAGES_UPDATED } from "@/content/pages";
+import { pageUpdated } from "@/content/dates";
 import { faq as homepageFaq, homeMeta } from "@/content/landing/home";
 import { packs } from "@/content/landing/sales";
 import { ogImage, type OgKind } from "@/lib/seo";
@@ -171,13 +171,14 @@ function webPage({
   description,
   type = "WebPage",
   og = "default",
-  modified = PAGES_UPDATED,
+  modified,
 }: {
   path: string;
   name: string;
   description: string;
   type?: string;
   og?: OgKind;
+  /** Defaults to the date this route's own files last changed. */
   modified?: string;
 }) {
   const pageUrl = path === "/" ? url : absolute(path);
@@ -190,7 +191,7 @@ function webPage({
     isPartOf: { "@id": WEBSITE_ID },
     about: orgRef,
     primaryImageOfPage: absolute(ogImage(og)),
-    dateModified: modified,
+    dateModified: modified ?? pageUpdated(path),
     inLanguage: "en-US",
   };
 }

@@ -15,7 +15,6 @@ export function SalesFooter({
   anchorBase = "",
 }: {
   anchorBase?: string;
-  /** Long-form date for a page with no other place to show it. */
 }) {
   return (
     <footer className="px-6 pt-[clamp(56px,8vh,80px)] bg-[#0F3A2C] text-white/[0.68]">

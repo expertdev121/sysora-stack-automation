@@ -38,7 +38,6 @@ export function ArticleRoute({ kind, slug }: { kind: ArticleKind; slug: string }
       eyebrow={article.eyebrow}
       title={article.title}
       answer={article.answer}
-      updated={article.modified}
     >
       <ArticleBody article={article} />
     </ContentShell>

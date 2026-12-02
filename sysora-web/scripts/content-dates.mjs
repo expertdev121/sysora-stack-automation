@@ -14,10 +14,11 @@
  * two wins: a rewrite of the copy and a rewrite of the markup are both
  * changes to what the reader sees.
  *
- * Run by `prebuild`, and the result is committed. Vercel clones shallow
- * and `git log` can come back empty there, in which case the committed
- * copy from the last local run is used rather than a wrong date. Anything
- * with no answer at all falls back to CONTENT_DATE.
+ * Run by `prebuild`, and the result is committed, because the answer can
+ * only be read where the history is. On a build host it is not: see the
+ * check further down for what Vercel's clone actually returns and why
+ * the committed copy wins there. Anything with no answer at all falls
+ * back to CONTENT_DATE.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -59,18 +60,21 @@ const ARTICLE_SOURCES = {
   service: ["src/content/articles/services.ts"],
 };
 
-function lastCommitIso(file) {
-  if (!existsSync(path.join(ROOT, file))) return null;
+function git(args) {
   try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cI", "--", file], {
+    return execFileSync("git", args, {
       cwd: ROOT,
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    return out || null;
   } catch {
-    return null;
+    return "";
   }
+}
+
+function lastCommitIso(file) {
+  if (!existsSync(path.join(ROOT, file))) return null;
+  return git(["log", "-1", "--format=%cI", "--", file]) || null;
 }
 
 /** The later of several files' last commits, as a plain date. */
@@ -80,15 +84,17 @@ function latest(files) {
   return found.sort().at(-1).slice(0, 10);
 }
 
-const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, "utf8")) : { pages: {}, articles: {} };
+const previous = existsSync(OUT)
+  ? JSON.parse(readFileSync(OUT, "utf8"))
+  : { pages: {}, articles: {} };
 
-const pages = {};
+// What git says, before any fallback, so the checks below are judging
+// git's answer and not the committed copy.
+const fromGit = { pages: {}, articles: {} };
 for (const [route, files] of Object.entries(PAGES)) {
-  const date = latest(files) ?? previous.pages?.[route] ?? null;
-  if (date) pages[route] = date;
+  const date = latest(files);
+  if (date) fromGit.pages[route] = date;
 }
-
-const articles = {};
 for (const [kind, files] of Object.entries(ARTICLE_SOURCES)) {
   for (const file of files) {
     const date = lastCommitIso(file)?.slice(0, 10) ?? null;
@@ -96,19 +102,58 @@ for (const [kind, files] of Object.entries(ARTICLE_SOURCES)) {
     // Every slug defined in this file shares its date.
     const text = readFileSync(path.join(ROOT, file), "utf8");
     for (const m of text.matchAll(/slug:\s*"([a-z0-9-]+)"/g)) {
-      articles[`${kind}:${m[1]}`] = date;
+      fromGit.articles[`${kind}:${m[1]}`] = date;
     }
   }
 }
-for (const [key, date] of Object.entries(previous.articles ?? {})) {
-  if (!articles[key]) articles[key] = date;
+
+/**
+ * Whether this checkout's history can answer "when did this file last
+ * change".
+ *
+ * On a build host it usually cannot. Vercel clones in under half a
+ * second, and in that clone `git log -1 -- <file>` answers with the head
+ * commit for every path it is asked about, because the history that
+ * would say otherwise was never fetched. The answer is not empty, so the
+ * old guard never fired: the first production build wrote the same date
+ * onto all thirty-five URLs, which is the one thing an accurate lastmod
+ * was meant to stop.
+ *
+ * So the plausibility of the answer is checked, not the shape of the
+ * repository. Forty-odd files spread across legal text, article content
+ * and page components do not all change in one commit. If they all come
+ * back as the head commit's date, git has told us nothing and the
+ * committed copy from the last full-history run is the better answer.
+ */
+const headDate = git(["log", "-1", "--format=%cI"]).slice(0, 10);
+const answers = [...Object.values(fromGit.pages), ...Object.values(fromGit.articles)];
+const shallow = git(["rev-parse", "--is-shallow-repository"]) === "true";
+const commits = Number(git(["rev-list", "--count", "HEAD"]) || "0");
+const allHead = answers.length > 1 && headDate !== "" && answers.every((d) => d === headDate);
+
+let reason = null;
+if (shallow) reason = "the clone is shallow";
+else if (commits < 2) reason = "the clone has one commit";
+else if (allHead) reason = `every file came back as ${headDate}`;
+
+const trusted = reason === null ? fromGit : { pages: {}, articles: {} };
+
+const pages = {};
+for (const route of Object.keys(PAGES)) {
+  const date = trusted.pages[route] ?? previous.pages?.[route] ?? null;
+  if (date) pages[route] = date;
 }
 
-const resolved = Object.keys(pages).length + Object.keys(articles).length;
+const articles = { ...(previous.articles ?? {}), ...trusted.articles };
+
 mkdirSync(path.dirname(OUT), { recursive: true });
 writeFileSync(OUT, JSON.stringify({ pages, articles }, null, 2) + "\n");
 
-console.log(
-  `[content-dates] ${Object.keys(pages).length} pages, ${Object.keys(articles).length} articles` +
-    (resolved === 0 ? " (nothing resolved, CONTENT_DATE will be used)" : ""),
-);
+const counts = `${Object.keys(pages).length} pages, ${Object.keys(articles).length} articles`;
+if (reason) {
+  console.log(`[content-dates] ${counts}, kept from the committed copy: ${reason}`);
+} else if (Object.keys(pages).length + Object.keys(articles).length === 0) {
+  console.log("[content-dates] nothing resolved, CONTENT_DATE will be used");
+} else {
+  console.log(`[content-dates] ${counts}, read from git`);
+}

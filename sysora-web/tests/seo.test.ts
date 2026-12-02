@@ -157,6 +157,50 @@ describe("the sitemap", () => {
   it("carries a real date rather than the time of the request", () => {
     for (const entry of entries) expect(String(entry.lastModified)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   });
+
+  /**
+   * One date shared by all thirty-five URLs is what the first production
+   * build actually shipped, and it says no more than no date at all. The
+   * cause was the build host: its clone is made in under half a second,
+   * and in it `git log -1 -- <file>` answers with the head commit for
+   * every path, because the history that would say otherwise was never
+   * fetched. scripts/content-dates.mjs now refuses an answer in which
+   * every file changed on the same day, and keeps the committed manifest,
+   * which has real spread. This asserts that spread survives.
+   */
+  it("gives different pages different dates", () => {
+    const dates = new Set(entries.map((e) => String(e.lastModified)));
+    expect(dates.size).toBeGreaterThan(1);
+  });
+});
+
+describe("the visible date", () => {
+  /**
+   * Terms and Privacy print one, each written by hand in its own content
+   * file, because they are agreements and a reader is entitled to know
+   * which version they are reading. Every other page printed a date that
+   * came from the last commit to a shared content file, so one edit moved
+   * it on forty pages at once. The machines still get the real per-URL
+   * date, in lastmod and in dateModified.
+   */
+  const SRC = path.join(ROOT, "src");
+
+  function sources(dir: string): string[] {
+    const out: string[] = [];
+    for (const entry of readdirSync(dir)) {
+      const full = path.join(dir, entry);
+      if (statSync(full).isDirectory()) out.push(...sources(full));
+      else if (/.tsx?$/.test(entry)) out.push(full);
+    }
+    return out;
+  }
+
+  it("is printed by the legal pages and nowhere else", () => {
+    const printing = sources(SRC)
+      .filter((file) => /Last updated \{|Last updated <time/.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(ROOT, file).split(path.sep).join("/"));
+    expect(printing).toEqual(["src/components/legal/LegalDocPage.tsx"]);
+  });
 });
 
 describe("structured data", () => {

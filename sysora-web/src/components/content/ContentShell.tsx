@@ -12,18 +12,19 @@ import { Inline } from "./Inline";
 
 /**
  * The frame every long-form page shares. It enforces the order the audit
- * asked for: breadcrumb, headline, a direct answer, the visible date,
- * then the body, so a page cannot skip the part machines extract.
+ * asked for: breadcrumb, headline, a direct answer, then the body, so a
+ * page cannot skip the part machines extract.
+ *
+ * No visible "Last updated" line. Every page that had one was printing
+ * the same date, because the dates come from the commit that last
+ * touched a shared content file and one commit touches all of them. A
+ * date that moves on all forty pages at once is not information. The
+ * real per-URL dates still go to machines, in the sitemap's lastmod and
+ * in each page's dateModified. Terms and Privacy keep a visible date,
+ * each written by hand in its own content file, because those two are
+ * agreements and a reader is entitled to know which version they are
+ * reading.
  */
-
-export function formatDate(iso: string): string {
-  return new Date(`${iso}T12:00:00Z`).toLocaleDateString("en-US", {
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
 
 export function Breadcrumbs({ trail }: { trail: readonly { name: string; path: string }[] }) {
   return (
@@ -136,7 +137,6 @@ export function ContentShell({
   eyebrow,
   title,
   answer,
-  updated,
   children,
   wide = false,
 }: {
@@ -145,8 +145,6 @@ export function ContentShell({
   eyebrow: string;
   title: string;
   answer: string;
-  /** ISO date, shown on the page. */
-  updated: string;
   children: ReactNode;
   wide?: boolean;
 }) {
@@ -166,9 +164,6 @@ export function ContentShell({
           </h1>
           <p className="mt-5 max-w-[780px] rounded-[16px] border-[1.5px] border-[var(--border-default)] bg-white px-6 py-5 text-[17px] leading-[1.7] text-[var(--ink-700)]">
             {answer}
-          </p>
-          <p className="mt-3 text-[13px] text-[var(--ink-400)]">
-            Last updated <time dateTime={updated}>{formatDate(updated)}</time>
           </p>
           {children}
         </div>

@@ -16,6 +16,10 @@ import { siteConfig } from "@/config/site";
  * does GoHighLevel work by the hour", and being quotable there is worth
  * more here than withholding the text.
  *
+ * There is no Host: directive. Only Yandex ever read it, Google and
+ * Bing ignore it, and the apex-to-www decision belongs in a redirect
+ * where every crawler sees it. See next.config.ts.
+ *
  * Disallowed paths are the ones with nothing to rank: the admin, the
  * API, and the per-customer request and thank-you pages. /checkout/ is
  * disallowed for the same reason — a per-order page is nobody's landing
@@ -58,6 +62,5 @@ export default function robots(): MetadataRoute.Robots {
       },
     ],
     sitemap: `${siteConfig.url}/sitemap.xml`,
-    host: siteConfig.url,
   };
 }

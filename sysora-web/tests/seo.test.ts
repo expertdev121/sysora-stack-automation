@@ -4,21 +4,18 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { allArticles, articlePath, guides, services, caseStudies } from "@/content/articles";
-import {
-  aboutPage,
-  caseStudiesHub,
-  guidesHub,
-  pricingPage,
-  servicesHub,
-} from "@/content/pages";
+import { guidesHub } from "@/content/pages";
+import { aboutMeta } from "@/content/landing/about-page";
+import { agenciesMeta } from "@/content/landing/agencies-page";
 import { booking } from "@/content/landing/booking";
 import { contact } from "@/content/landing/contact";
 import { estimate } from "@/content/landing/estimate";
-import { ghlTeam } from "@/content/landing/ghl-team";
 import { ghlHelpMeta } from "@/content/landing/ghl-help-page";
 import { faq as homepageFaq, homeMeta, proof as homepageProof } from "@/content/landing/home";
 import { localMeta } from "@/content/landing/local-business-page";
+import { pricingMeta } from "@/content/landing/pricing-page";
 import { faq, packs } from "@/content/landing/sales";
+import { servicesMeta } from "@/content/landing/services-page";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import { guideGroups } from "@/content/guide-groups";
 import { GUIDE_SERVICE, guideSlugsForService, serviceForGuide } from "@/content/guide-services";
@@ -65,27 +62,37 @@ function resolves(href: string): boolean {
 }
 
 /**
- * The title and description each page actually renders. "home" used to
- * read `meta` in ./landing/sales, which no page has used since the
- * December rebuild, so the one title that matters most was never length
- * checked. It reads `homeMeta` now, which is what /page.tsx passes to
- * pageMetadata, and the unused export is gone.
+ * The title and description each page actually renders. Every entry
+ * reads the object its route hands to `pageMetadata`, so the length,
+ * description-range and duplicate checks below judge the strings that
+ * reach a results page.
  *
- * "local" had the same fault and it hid a real collision: it read
- * localBusinessPage.meta in ./pages, while /for/local-business renders
- * localMeta, which carried the title /gohighlevel-help was given. It
- * reads localMeta now, so the no-reused-title check covers both pages.
+ * They did not always, and each wrong entry hid something. "home" read
+ * `meta` in ./landing/sales and "local" read `localBusinessPage.meta`
+ * in ./pages. No page had rendered either since the December rebuild, so
+ * the site's most important title went unchecked and a real title
+ * collision with /gohighlevel-help stayed hidden. "services", "pricing",
+ * "about" and "agencies" had the same fault: they read hub objects in
+ * ./pages and ./landing/ghl-team that no route imports. Every entry now
+ * reads the meta export its own page renders.
+ *
+ * "case studies" is gone rather than repointed. /case-studies and its
+ * four write-ups are 308s to /about in next.config.ts with no route
+ * under src/app, so there is no rendered title to check. The copy stays
+ * in src/content/articles for the day they go back up.
+ *
+ * To add a page, read what its page.tsx passes to pageMetadata. Never a
+ * nearby object whose name looks right.
  */
 const PAGES: { name: string; title: string; description: string }[] = [
   { name: "home", ...homeMeta },
   { name: "ghl help", ...ghlHelpMeta },
-  { name: "services", ...servicesHub.meta },
+  { name: "services", ...servicesMeta },
   { name: "guides", ...guidesHub.meta },
-  { name: "case studies", ...caseStudiesHub.meta },
-  { name: "pricing", ...pricingPage.meta },
-  { name: "about", ...aboutPage.meta },
+  { name: "pricing", ...pricingMeta },
+  { name: "about", ...aboutMeta },
   { name: "local", ...localMeta },
-  { name: "agencies", ...ghlTeam.meta },
+  { name: "agencies", ...agenciesMeta },
   { name: "contact", ...contact.meta },
   { name: "booking", ...booking.meta },
   { name: "estimate", ...estimate.meta },

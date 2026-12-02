@@ -32,7 +32,7 @@ const OUT = path.join(ROOT, "src/content/generated/content-dates.json");
 const PAGES = {
   "/": ["src/app/page.tsx", "src/content/landing/home.ts"],
   "/pricing": ["src/app/pricing/page.tsx", "src/content/landing/pricing-page.ts"],
-  "/services": ["src/app/services/page.tsx", "src/content/pages.ts"],
+  "/services": ["src/app/services/page.tsx", "src/content/landing/services-page.ts"],
   "/gohighlevel-help": [
     "src/app/gohighlevel-help/page.tsx",
     "src/content/landing/ghl-help-page.ts",

@@ -295,11 +295,24 @@ Error: Module not found: Can't resolve
   '@vercel/turbopack-next/internal/font/google/font'
 ```
 
-repeated once per font weight, followed by unresolved
+repeated sixteen times, once per weight, followed by unresolved
 `[next]/internal/font/google/*.module.css` imports from
-`src/app/layout.tsx`. Observed on commit `38f7865` of
-`claude/interesting-stonebraker-bd62ae`: the `push` run failed and the
-`pull_request` run passed, same SHA, same workflow, minutes apart.
+`src/app/layout.tsx`.
+
+Measured on `claude/interesting-stonebraker-bd62ae`, where every commit
+gets two runs of the same four steps, one from `ci.yml` on the
+`pull_request` and one from `deploy.yml` on the `push`:
+
+| Commit | `push` run | `pull_request` run |
+| --- | --- | --- |
+| `38f7865` | **failed** | passed |
+| `ac31610` | passed | **failed** |
+| `605a966` | passed | passed |
+
+Two failures in six runs, on commits that differ only in markdown, and
+**the failing side swapped**. So it is not one workflow, one event type
+or one runner image. Do not go looking for a difference between
+`ci.yml` and `deploy.yml`, because there is not one that matters here.
 
 So **a red build on CI is not by itself evidence of a bad commit.**
 Before you go looking for a cause, check whether another run of the

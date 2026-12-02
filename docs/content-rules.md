@@ -31,11 +31,19 @@ a quotation would misrepresent it.
   business-day window.** The FAQ says plainly that no response-time
   commitment is published, because none has been operationalised. The
   15-minute billing increment is not a response time and is fine.
-- Prices do not change without being asked for. One-time packs are 60
-  days. Monthly resets each cycle with no rollover.
-- Cancellation is **at least 24 hours before renewal**, everywhere. The
-  terms require it, so the hero, the checkout, the FAQ and the refund
-  rules all have to agree. They were contradictory once.
+  `tests/offer.test.ts` greps `src/content/landing` for this.
+- Prices do not change without being asked for. **Every pack is 60
+  days.** Unused hours do not carry forward.
+- **Say "No contract", never a cancellation window.** There is nothing
+  to cancel. The hero and the checkout summary both have to contain
+  "No contract", and the test asserts both.
+
+> Until 1 December 2026 these rules were the other way round. A monthly
+> plan was on sale, and the requirement was that "at least 24 hours
+> before renewal" appeared in all four places that described
+> cancelling, because they had contradicted each other once. If you are
+> reading that instruction anywhere, it is retired. The replacement is
+> the rule below.
 
 ## Naming
 
@@ -50,12 +58,32 @@ Only ever `/checkout/hours?hours={5,10,25,50,75,100,150}&billing=once`.
 
 There is no monthly plan. Nothing a customer reads may describe a plan
 that renews, a cycle that resets or a subscription to cancel, outside
-the terms. `tests/offer.test.ts` enforces it.
+the terms. `tests/offer.test.ts` enforces it, matching on
+`monthly plan`, `billing cycle`, `cycle resets`, `renewal`, `renews`
+and `rolls over each`.
 This includes the resume link in the abandoned-cart payload.
+
+`?billing=monthly` still works as a URL and is ignored by the server,
+so an old link buys the same pack. That is deliberate and it is not a
+licence to write one: no link in the codebase may carry it, and
+`tests/routes.test.ts` checks the shape of every checkout href.
+
+Two exemptions that look like violations and are not. **`/terms`** may
+describe renewals, and is not read by this test. **A third party's own
+billing** is theirs to describe: GoHighLevel's $97/$297/$497 plans,
+carrier fees, and the API guide's "token renewal" row, which is an
+access token being rotated rather than a billing cycle.
 
 ## Long-form pages
 
 Services, guides and case studies live in `src/content/articles/`.
+
+The case studies are **off the site** as of 1 December 2026, 302'd to
+`/about`, and `case-studies.ts` is held out of `allArticles`. The rules
+below still apply to that file, because these rules are enforced by a
+test that walks all of `src/content` whatever a route reaches. Keeping
+it compliant is what makes putting the pages back a decision rather
+than a project.
 
 - Open on a direct answer of 40 to 60 words. The test fails otherwise.
 - Full title of 60 characters at most, description of 155 at most.

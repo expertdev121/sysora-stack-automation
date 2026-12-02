@@ -5,6 +5,162 @@ check here before changing it.
 
 ---
 
+## Which Stripe account the site charges is a setting
+**2 December 2026**
+
+Going live is a toggle in **Settings, Payments** rather than a deploy.
+The keys stay in the environment and only the choice between them is in
+the database, because a secret key in a row is a secret key in every
+backup, every query log and every replica.
+
+A runtime toggle needs no rebuild, which an earlier note in this thread
+said it would. That note was wrong. Nothing client-side reads a Stripe
+key already: the publishable key reaches the card form through
+`PaymentSession`, built per request on the server. The only
+`NEXT_PUBLIC_` reference left in the bundle is a string in an error
+message naming the variable to set.
+
+The three rules that matter, all pinned by nine tests in
+`tests/stripe-mode.test.ts`:
+
+- **The unsuffixed fallback is all or nothing.** A mode with neither a
+  secret nor a publishable key of its own falls back to all three old
+  names together. Mixing them could back a live publishable key with a
+  test secret key, which shows a real card form and charges nothing.
+- **A key whose prefix contradicts its mode is refused, not used.** The
+  site then reports payments as unconfigured. A visible failure beats
+  charging the wrong account.
+- **The Stripe client is cached per mode, not per process.** One cached
+  client would go on charging whichever account was active when the
+  server started.
+
+The webhook verifies against the active mode's signing secret first and
+the other mode's second. Both are real signature checks, so this is not
+a weakening, and it is what stops an event already in flight going
+unrecorded when the mode flips. The client that verified is the one
+used to retrieve the charge, which would otherwise look up an id its
+account has never seen.
+
+Switching is owner-only rather than finance. A manager can read every
+payment the business has taken, and turning real charges on and off is
+the same class of decision as setting a price. It confirms in both
+directions, because going live starts billing real cards and going back
+to test silently stops the site taking money.
+
+## A paid order can have its confirmation resent
+**2 December 2026**
+
+Neither ordinary path could do this, which is why a lost confirmation
+used to need a script against the production database. That is how
+`SYS-001016` was recovered on 2 December 2026.
+
+`reconcilePayment` returns early on anything that already has
+`paid_at`, so reopening the confirmation page does nothing, and the
+Stripe webhook fires once. There was no page to reload and no button to
+press.
+
+The Resend button is on the Payments card of
+`/admin/requests/<reference>`, on a paid order only, behind
+`canSeeFinances`, and the action re-checks with `requireFinance`. It
+reads the two states differently on purpose: no
+`confirmation_notified_at` means the customer paid and was never told,
+so it is the primary action, and one already set means a deliberate
+duplicate, so it asks first.
+
+**It clears `confirmation_notified_at`, and it is the only place
+allowed to clear a claim whose send succeeded.** Everywhere else that
+column is the lock that stops a customer being thanked twice for one
+payment. Here it is an explicit instruction from somebody looking at
+the order, and it is in the audit log. The one other place that clears
+it is `sendPaymentConfirmation` releasing its own claim when a send
+fails, so a later call can retry.
+
+The payload, the hook and the claim all come from
+`sendPaymentConfirmation`, so a resent email is the same email and
+nothing is reimplemented. Before sending, the action reads whether the
+customer has a portal account and refuses early when the hook that
+implies has no URL. That was the actual cause of `SYS-001016`, and it
+now names the hook to fix instead of failing vaguely.
+
+## The app reads GoHighLevel as well as posting into it
+**2 December 2026**
+
+`src/lib/sales/ghl-api.ts` GETs the v2 location API. Everything else in
+that folder posts to an inbound-webhook trigger and waits for a 2xx,
+which is one-way: it cannot say which email templates exist, which
+workflows are live, or whether a contact was created.
+
+`server-only`, no retry, no cache. Callers pass a path rather than a
+URL so the token cannot be redirected elsewhere.
+
+`/emails/builder` returns its array under `builders`, whatever the
+endpoint name suggests, and `total` comes back as an array of counts.
+Typing it as `templates` meant a caller would have read undefined and
+concluded the location had none. Found by running the real request once
+the token worked: 200 with `builders=[5]`, `workflows=[9]`.
+
+It is **not wired to anything** and `isGhlApiConfigured()` guards it,
+because the Private Integration Token it needs returns 401 "Invalid
+Private Integration token". `GHL_LOCATION_PIT_TOKEN` and
+`GHL_LOCATION_ID` are in `.env.example` with the scopes they need.
+
+## Only a one-time pack is sold
+**1 December 2026**
+
+Four changes the owner approved on 1 December. The monthly plan is
+withdrawn.
+
+The toggle is gone from step 1 of checkout and `billing` is a constant,
+so the picker cannot ask for anything else. **`?billing=monthly` is
+still accepted and ignored**, so an old link, a bookmark or a
+hand-typed URL buys the same 60-day pack as everyone else. The server
+type allows only `"once"`, and `grantHoursFor` no longer reads
+`billing` at all.
+
+That last one was the actual defect. Stripe was always a PaymentIntent
+and never a Subscription, so no recurring charge was ever possible, but
+`billing=monthly` granted an entitlement with `expires_at` null and
+`source` `"monthly"`: hours that never expired, at the one-time price.
+One paid order already has one, `SYS-001012`, and its row was left
+untouched.
+
+The portal was selling the same plan at `/portal/plans`, and the
+dashboard promised a "Next invoice" that nothing would ever send. Both
+are gone.
+
+`Packages.tsx` and `Calculator.tsx` are deleted. Nothing had rendered
+them since the December rebuild and they stopped compiling once the
+copy they read was withdrawn.
+
+**`tests/offer.test.ts` now proves the opposite of what it used to.**
+It used to assert that the 24-hour cancellation notice appeared in all
+four places that described cancelling. It now asserts that nothing
+outside the terms describes a plan that renews, a cycle that resets or
+a subscription to cancel. If you are reading older guidance about
+aligning cancellation copy, that guidance is retired.
+
+## The case studies are off the site, as a 302
+**1 December 2026**
+
+`/case-studies` and its four write-ups redirect to `/about`.
+
+**302 and not 308, because the pages can come back.** A permanent
+redirect would tell search engines they had moved to `/about` for good.
+
+The copy stays in `src/content/articles/case-studies.ts` and is held
+out of `allArticles`, which is what keeps it out of the sitemap,
+`/llms.txt` and related-reading blocks while leaving it exported and
+ready. There is no route for it at all.
+
+`tests/routes.test.ts` has a **separate guard** for this, because a
+link to a redirected page still resolves and the broken-link test
+cannot see one. That guard reads every file under `src` whole rather
+than looking at `href` attributes, since these were linked from
+markdown prose and from related-reading arrays, neither of which is an
+href. `case-studies.ts`, `types.ts` and `schema.ts` are exempted: the
+first is the copy itself and the other two have to keep describing it
+for that copy to typecheck.
+
 ## Portal accounts are created at payment, with a six-digit code
 **19 October 2026**
 

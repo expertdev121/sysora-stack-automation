@@ -10,19 +10,77 @@ development and is gitignored.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project | set |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | unused in practice, RLS blocks everything | set |
 | `SUPABASE_SERVICE_ROLE_KEY` | every server read and write | set |
-| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | Payment Element | set, **test mode** |
-| `STRIPE_SECRET_KEY` | PaymentIntents | set, **test mode** |
-| `STRIPE_WEBHOOK_SECRET` | verifies Stripe's callback | **not set**, see roadmap |
 | `CRON_SECRET` | bearer for the sweeper endpoint | set, pg_cron holds the match |
 | `ABANDONED_CART_GRACE_MINUTES` | minutes before a cart counts abandoned | 30 |
 | `NEXT_PUBLIC_SITE_URL` | canonical origin for server-built links | set |
+| `ALLOW_SIMULATED_PAYMENTS` | completes checkout without charging | local only. **Never true in production** |
 | `GHL_ABANDONED_CART_WEBHOOK_URL` | legacy fallback for the cart hook | set, superseded by the database |
+| `GHL_LOCATION_PIT_TOKEN` | reading the GHL location over the v2 API | set, but answers 401. Nothing imports the module yet |
+| `GHL_LOCATION_ID` | the location to read. Not secret | set |
 | `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` | Search Console verification tag | **not set** |
 | `NEXT_PUBLIC_BING_SITE_VERIFICATION` | Bing Webmaster verification tag | **not set** |
 | `NEXT_PUBLIC_GA_ID` | Google Analytics, nothing loads without it | **not set**. Update the privacy policy first, it says the site runs no analytics |
 
+### Stripe keys, per mode
+
+**Which account the site charges is not an environment variable.** It
+is `sales.settings.stripe_mode`, flipped at **Admin, Settings,
+Payments**. The environment only holds the keys. See
+[architecture.md](architecture.md#which-stripe-account-the-site-charges).
+
+| Variable | Purpose |
+| --- | --- |
+| `STRIPE_SECRET_KEY_TEST` / `_LIVE` | PaymentIntents for that mode |
+| `STRIPE_PUBLISHABLE_KEY_TEST` / `_LIVE` | Payment Element for that mode |
+| `STRIPE_WEBHOOK_SECRET_TEST` / `_LIVE` | verifies Stripe's callback for that mode |
+
+And the three original names, read as a fallback for whichever mode has
+neither a secret nor a publishable key of its own:
+
+| Variable | Note |
+| --- | --- |
+| `STRIPE_SECRET_KEY` | |
+| `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` | the `NEXT_PUBLIC_` prefix is on the fallback name only, not on the suffixed ones |
+| `STRIPE_WEBHOOK_SECRET` | |
+
+Three things to know before editing any of them:
+
+- The fallback is **all or nothing**, so never set only some of a
+  mode's three and expect the rest to fall through.
+- A key whose prefix contradicts its mode is refused, and the site then
+  reports payments as unconfigured rather than charging.
+- Adding keys needs a redeploy before the mode can be switched to, so
+  add the variables in Vercel first and toggle afterwards. The toggle
+  itself takes effect on the next page load.
+
 Local development needs `SUPABASE_SERVICE_ROLE_KEY` filled in or every
-page that touches data throws. It ships empty.
+page that touches data throws. It ships empty. With no Stripe keys at
+all, checkout runs in simulation mode via `ALLOW_SIMULATED_PAYMENTS`,
+so the rest of the flow stays testable.
+
+## Line endings
+
+There is **no `.gitattributes`**, so what is on disk is a property of
+the machine rather than of the repository.
+
+- Every committed blob is LF. All 360 text files, confirmed with
+  `git ls-files --eol`.
+- This checkout has `core.autocrlf=true`, the Windows default, so every
+  one of those 360 files is **CRLF on disk**.
+- A clone with `core.autocrlf=false` or `input` has LF on disk instead.
+
+Nothing is mixed within a file and nothing is mixed across the tree.
+The hazard is that the answer differs per machine, so a patch script, a
+codemod or a sed expression that hard-codes `\n` or `\r\n` matches
+nothing, exits 0 and reports success. Check before you write one:
+
+```powershell
+git ls-files --eol | Group-Object { ($_ -split '\s+')[1] } | Select-Object Count, Name
+```
+
+Prefer tools that do not care. The Edit tool, an editor, and anything
+reading with `utf8` and writing back whole are all fine. If you must
+match a line ending, read the file first and use what is in it.
 
 ## Webhooks
 
@@ -34,7 +92,12 @@ URL is stored only if GoHighLevel accepts the payload.
 | --- | --- |
 | `abandoned_cart` | live |
 | `payment_confirmation` | live |
-| `hours_topped_up` | **no URL, v2** |
+| `hours_topped_up` | **no URL**. Every repeat buyer's confirmation is lost until one is added, see below |
+
+`hours_topped_up` having no URL is not harmless. A returning client who
+buys more hours is routed to it, the send has nowhere to go, and they
+are never told. That is what happened to `SYS-001016` on 1 December
+2026. First-time buyers are unaffected.
 
 ### If a test says it sent but nothing appears in GoHighLevel
 
@@ -52,15 +115,55 @@ Check, in this order:
 
 ### Fields the confirmation payload carries
 
+30 in all. `tests/webhooks.test.ts` pins the exact list as
+`PAID_FIELDS` and fails if one is added or removed, so that list is the
+authoritative one rather than this paragraph.
+
 `event`, `account_created`, `portal_email`, `portal_password`,
 `portal_login_url`, plus contact fields, `reference`, `package`,
-`hours`, `billing`, `amount_formatted`, `rate_per_hour_formatted`,
-`card_brand`, `card_last4`, `receipt_url`, `hours_expire_at`,
-`paid_at`, `portal_url`, `order_url`. 29 in all.
+`hours`, `billing`, `amount`, `amount_formatted`, `amount_cents`,
+`currency`, `rate_per_hour`, `rate_per_hour_formatted`, `card_brand`,
+`card_last4`, `receipt_url`, `hours_expire_at`,
+`hours_expire_at_formatted`, `paid_at`, `portal_url`, `order_url`.
 
 `portal_password` is filled only when `account_created` is true. In a
 **test** payload it is always `000000`, which is deliberately not a
 working password.
+
+### A hook with no URL loses the email, and says so
+
+`sendWebhook` does not throw when a hook has no URL. It increments
+`missed_count` on the `webhooks` row, records `last_missed_at` and the
+order reference, and returns a failure. That failure makes
+`sendPaymentConfirmation` release its claim, so the order is left paid,
+with hours granted, with `confirmation_notified_at` null, and nothing
+emailed.
+
+The count is shown at **Admin, Settings** beside the hook that is
+missing a URL, so this is visible rather than silent. It is not
+retried, and the ordinary paths will not pick it up again, because
+`reconcilePayment` returns early on anything already paid.
+
+### Recovering a confirmation that never went out
+
+Symptom: a paid order, hours granted, no email. Check the order at
+`/admin/requests/<reference>`.
+
+1. **Look at the Payments card.** It is visible to manager and owner.
+   An order that was never told shows Resend as the primary action.
+2. **If Resend refuses, it names the hook to fix.** The usual cause is
+   that the hook has no URL. A returning client routes to
+   `hours_topped_up`, which is still unconfigured, see
+   [roadmap.md](roadmap.md#the-repeat-purchase-webhook-has-no-url).
+   Add the URL at **Admin, Settings** with **Send test and save**, then
+   Resend.
+3. **Resending over a confirmation that already sent asks first.** That
+   is a deliberate duplicate and it is recorded in the audit log as
+   `confirmation.resent` with `resent_over_existing`.
+
+Do not clear `confirmation_notified_at` by hand to make this work. The
+Resend action is the one supported way to undo that claim, and it keeps
+the audit trail.
 
 ## The abandoned-cart sweeper
 
@@ -82,10 +185,43 @@ It only picks rows that are `kind = 'hour_pack'`, `status =
 'awaiting_payment'`, unpaid, never notified, under 5 attempts, older
 than the grace period, and not `source = 'portal'`.
 
-**Manual step while `STRIPE_WEBHOOK_SECRET` is unset:** a customer who
-pays but never reaches the confirmation page stays `awaiting_payment`
-and will be nudged. Remove payers from the GHL sequence by hand until
-the Stripe webhook is wired.
+**While the active mode has no signing secret:** a customer who pays
+but never reaches the confirmation page stays `awaiting_payment` and
+will be nudged. Remove payers from the GHL sequence by hand. The toggle
+refuses to switch into a mode whose `STRIPE_WEBHOOK_SECRET_<MODE>` is
+missing, so this only applies to a mode reached through the unsuffixed
+fallback.
+
+## Switching Stripe between test and live
+
+The mode is `sales.settings.stripe_mode`, and the only supported way to
+change it is **Admin, Settings, Payments**, which is owner-only. The
+`stripe_mode` row is filtered out of the generic settings editor on the
+same page on purpose, so do not go looking for it there and do not
+update the row by hand.
+
+That page reports, per mode, whether the keys and the signing secret
+are present, the last five characters of the publishable key, whether
+the keys came from the unsuffixed fallback, and any prefix mismatch.
+
+To go live:
+
+1. Add `STRIPE_SECRET_KEY_LIVE`, `STRIPE_PUBLISHABLE_KEY_LIVE` and
+   `STRIPE_WEBHOOK_SECRET_LIVE` in Vercel, then **redeploy**. The
+   process reads these from its environment, so the toggle cannot see
+   keys added since the last deploy.
+2. Point a Stripe live webhook endpoint at `/api/stripe/webhook` and
+   use its signing secret for the variable above.
+3. Toggle to live at **Admin, Settings, Payments**. It confirms, and it
+   refuses if any of the three is missing or if a key's prefix
+   contradicts the mode.
+4. Check the next real payment grants hours and sends the
+   confirmation.
+
+Going back to test is the quiet direction: the site stops taking money
+and no page says so, which is why it confirms too. Events already in
+flight are still recorded either way, because the webhook tries both
+modes' signing secrets.
 
 ## Accounts
 
@@ -106,43 +242,140 @@ npm run test       # just the tests
 npm run test:watch # while working
 ```
 
-GitHub Actions runs exactly `verify` on every push and every pull
-request, in `.github/workflows/ci.yml`. A red run means the commit is
-not fit to go live.
+GitHub Actions runs the same four commands, as four steps rather than
+through `verify`, and the trigger is split across two workflows:
+
+- `.github/workflows/ci.yml`, on every push to **any branch except
+  `main`** and on every pull request into `main`.
+- `.github/workflows/deploy.yml`, on pushes to `main`. It runs the same
+  four steps and then has the deploy job behind them.
+
+So pushes to `main` are checked by `deploy.yml`, not `ci.yml`, which is
+why neither runs twice. A red run means the commit is not fit to go
+live. Both pin Node 22 and run with the Supabase and Stripe keys
+deliberately absent, so anything that starts needing them at build time
+fails there.
+
+### If the build step will not run on Windows
+
+`npm run typecheck`, `lint` and `test` need nothing unusual. The build
+can fail on a locked-down Windows machine for two reasons that are
+about the machine, not the code:
+
+- **Application Control blocks `next-swc.win32-x64-msvc.node`.** Next
+  falls back to the WASM bindings and then stops, because Turbopack
+  needs the native ones: "Turbopack is not supported on this platform".
+  Allow that binary, or build with `next build --webpack`.
+- **`next/font/google` cannot parse the font URL it is given.** The
+  loader runs `/\.(woff|woff2|eot|ttf|otf)$/.exec(url)[1]` on a URL out
+  of the fetched CSS, so anything that rewrites that URL, a proxy or an
+  inspecting middlebox, produces `Cannot read properties of null
+  (reading '1')` from `@next/font/dist/google/loader.js`. Reaching
+  `fonts.googleapis.com` at all is not enough. The response has to come
+  back unaltered.
+
+Neither affects CI, which runs on `ubuntu-latest` with the native
+bindings and a direct network path. If the build is the only step you
+cannot run locally, say so rather than reporting `verify` as green, and
+let the Actions run be the check.
 
 ### What the tests cover
 
-They are in `sysora-web/tests/` and run in about a second, with no
-database and no secrets.
+They are in `sysora-web/tests/`. **255 tests in 7 files**, about a
+second, with no database and no secrets.
+
+| Suite | Tests |
+| --- | --- |
+| `seo` | 122 |
+| `content-rules` | 79 |
+| `webhooks` | 22 |
+| `offer` | 15 |
+| `stripe-mode` | 9 |
+| `routes` | 7 |
+| `generated-columns` | 1 |
 
 - **content-rules** enforces the house style on `src/content`: no
   em-dashes, no semicolons in prose, no banned words. Client quotations
-  are detected by their surrounding quote marks and exempted.
+  are detected by their surrounding quote marks and exempted. It walks
+  the **whole** of `src/content`, including copy no page renders, so a
+  violation in a dead content file still fails the build. See
+  [dead-code.md](dead-code.md#dead-copy-is-still-enforced).
 - **offer** checks the pack table prices itself correctly, that rates
-  only fall as packs grow, that the FAQ has no empty or duplicate
-  entries, and that the **24-hour cancellation notice appears in all
-  four places that describe cancelling**. Those four contradicted each
-  other once.
+  only fall as packs grow, and that the FAQ has no empty or duplicate
+  entries. It then asserts that **nothing outside the terms describes a
+  plan that renews**, a cycle that resets or a subscription to cancel,
+  across the hero, the checkout summary, the FAQ and the refund rules.
+  It also forbids a response-time or business-day promise anywhere in
+  `src/content/landing`. This is the suite that used to require the
+  24-hour cancellation notice in four places, and it now requires the
+  opposite, so do not restore the old assertion.
 - **routes** builds the route list from the app directory and asserts
   every internal `href` in `src` resolves to one, that checkout links
   use only the published shape, and that nothing links to a deleted
-  page. Migrations must carry a timestamp prefix.
+  page. It has a separate guard that **nothing links at the case
+  studies**, because a link to a redirected page still resolves and the
+  broken-link test cannot see one. Migrations must carry a timestamp
+  prefix.
 - **webhooks** pins the payload field lists for both hooks, asserts the
   payloads stay flat because GoHighLevel will not read nested objects,
   checks the password is sent only on the order that creates the
   account, and covers the URL validator including the loopback,
   link-local and metadata hosts it has to refuse.
+- **seo** fails the build on an over-long title, a broken internal
+  link, a retired price or a headcount claim. It is the largest suite
+  because it runs per page.
+- **stripe-mode** pins the pairing and mismatch rules: the all-or-
+  nothing fallback, and the refusal of a key whose prefix contradicts
+  its mode. This is the only logic on the site where being wrong means
+  money moves from the wrong account, or does not move while the page
+  says it did.
+- **generated-columns** asserts no `.insert()` anywhere in `src`
+  supplies a generated column. Read the next section before changing
+  it.
 
 The suite was mutation-checked when written: breaking the cancellation
 copy, adding an em-dash, linking a deleted page and mis-pricing a pack
 each produced a failure.
+
+### Why `generated-columns` exists, and why it is one test
+
+Postgres computes a generated column and rejects any insert that
+supplies one, with `428C9`. In a Supabase client **that failure is
+quiet**: the error comes back in the result rather than thrown, so code
+that only logs it carries on and the row is never written.
+
+This has happened twice. `requests.reference` failed loudly in a seed
+script. `users.email_normalized` broke every portal account for two
+days without anybody noticing, because the webhook that followed still
+reported success, so provisioning had never once created an account.
+
+The generated columns are `email_normalized` and `reference`, and
+**the list in that test is maintained by hand**. A new generated column
+belongs in it the day it is added. The query that produced it:
+
+```sql
+select table_name, column_name from information_schema.columns
+ where table_schema = 'sales' and is_generated = 'ALWAYS';
+```
+
+### Finding code nothing renders
+
+```powershell
+node scripts/unreferenced.mjs
+```
+
+Not part of `verify`, on purpose, because the dead copy is kept
+deliberately and a failing check would block every commit over a
+settled decision. Run it before editing a component you have not seen
+render. [dead-code.md](dead-code.md) has the current list and what each
+file is for.
 
 ### Still true, and not covered by tests
 
 - `npx tsc --noEmit` then `npm run build` before every push.
 - **Measure, do not eyeball.** When matching a design, compare computed
   styles and section heights rather than screenshots. Screenshots have
-  been misleading more than once; a 48px container difference and a
+  been misleading more than once. A 48px container difference and a
   wrong border colour both survived visual review and were caught by
   measurement.
 - For copy sweeps, check the **rendered HTML of the live page**, not the

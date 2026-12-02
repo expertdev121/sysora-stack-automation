@@ -769,7 +769,11 @@ export function PeopleGrid({
       {people.map((person) => (
         <div
           key={person.name}
-          className="flex min-w-0 flex-col gap-[6px] rounded-[16px] border border-home-rule bg-home-paper p-[22px]"
+          /* Anchored so the Person node in the About graph has
+             something to point at. Derived from the name rather than
+             hard-coded for the founder, so a new person gets one too. */
+          id={person.name.toLowerCase()}
+          className="flex min-w-0 scroll-mt-24 flex-col gap-[6px] rounded-[16px] border border-home-rule bg-home-paper p-[22px]"
         >
           <span
             aria-hidden="true"

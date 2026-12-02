@@ -12,7 +12,7 @@
  */
 
 export const aboutMeta = {
-  title: "About Sysora Stack",
+  title: "About Sysora Stack: The GoHighLevel and Automation Team",
   description:
     "A GoHighLevel and automation team that works under your brand. Hours bought one time, no contract, and the scope approved before anything starts.",
 } as const;

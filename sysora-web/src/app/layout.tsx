@@ -77,7 +77,7 @@ const roboto = Roboto({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "GoHighLevel & Automation Hours From $13/hr | Sysora Stack",
+    default: "GoHighLevel Expert Help, Hours From $13/hr | Sysora Stack",
     template: "%s | Sysora Stack",
   },
   description: siteConfig.description,
@@ -101,7 +101,7 @@ export const metadata: Metadata = {
   },
   manifest: "/site.webmanifest",
   openGraph: {
-    title: "GoHighLevel & Automation Hours From $13/hr | Sysora Stack",
+    title: "GoHighLevel Expert Help, Hours From $13/hr | Sysora Stack",
     description: siteConfig.description,
     type: "website",
     siteName: siteConfig.name,
@@ -109,7 +109,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "GoHighLevel & Automation Hours From $13/hr | Sysora Stack",
+    title: "GoHighLevel Expert Help, Hours From $13/hr | Sysora Stack",
     description: siteConfig.description,
     images: [OG_DEFAULT],
   },

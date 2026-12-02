@@ -13,7 +13,7 @@
  */
 
 export const homeMeta = {
-  title: "GoHighLevel & Automation Hours From $13/hr",
+  title: "GoHighLevel Expert Help, Hours From $13/hr",
   description:
     "You already pay for GoHighLevel. We make it do the follow-up. One-time hour packs from $95, no contract, and unused hours are refundable.",
 } as const;

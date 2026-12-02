@@ -8,7 +8,6 @@ import {
   aboutPage,
   caseStudiesHub,
   guidesHub,
-  localBusinessPage,
   pricingPage,
   servicesHub,
 } from "@/content/pages";
@@ -18,6 +17,7 @@ import { estimate } from "@/content/landing/estimate";
 import { ghlTeam } from "@/content/landing/ghl-team";
 import { ghlHelpMeta } from "@/content/landing/ghl-help-page";
 import { faq as homepageFaq, homeMeta, proof as homepageProof } from "@/content/landing/home";
+import { localMeta } from "@/content/landing/local-business-page";
 import { faq, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import { guideGroups } from "@/content/guide-groups";
@@ -70,6 +70,11 @@ function resolves(href: string): boolean {
  * December rebuild, so the one title that matters most was never length
  * checked. It reads `homeMeta` now, which is what /page.tsx passes to
  * pageMetadata, and the unused export is gone.
+ *
+ * "local" had the same fault and it hid a real collision: it read
+ * localBusinessPage.meta in ./pages, while /for/local-business renders
+ * localMeta, which carried the title /gohighlevel-help was given. It
+ * reads localMeta now, so the no-reused-title check covers both pages.
  */
 const PAGES: { name: string; title: string; description: string }[] = [
   { name: "home", ...homeMeta },
@@ -79,7 +84,7 @@ const PAGES: { name: string; title: string; description: string }[] = [
   { name: "case studies", ...caseStudiesHub.meta },
   { name: "pricing", ...pricingPage.meta },
   { name: "about", ...aboutPage.meta },
-  { name: "local", ...localBusinessPage.meta },
+  { name: "local", ...localMeta },
   { name: "agencies", ...ghlTeam.meta },
   { name: "contact", ...contact.meta },
   { name: "booking", ...booking.meta },

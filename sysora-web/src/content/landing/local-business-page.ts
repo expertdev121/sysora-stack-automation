@@ -10,8 +10,15 @@
  * homepage scene instead. Interviews would let us replace it.
  */
 
+/**
+ * Retitled on 3 December 2026. The brief of 2 December gave
+ * /gohighlevel-help the title this page used to carry, and two pages
+ * cannot compete on one title. This page is read by someone deciding
+ * what to build, so it is named for what it builds, and the word help
+ * goes to the page for an account that broke today.
+ */
 export const localMeta = {
-  title: "GoHighLevel Help for Local Businesses",
+  title: "GoHighLevel Follow-Up for Local Businesses",
   description:
     "Your GoHighLevel account doing the follow-up you pay for. Missed-call text-back, lead follow-up and booking calendars, from $190 for 10 hours.",
 } as const;

@@ -18,7 +18,7 @@ import { estimate } from "@/content/landing/estimate";
 import { ghlTeam } from "@/content/landing/ghl-team";
 import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/home";
 import { faq, meta, packs } from "@/content/landing/sales";
-import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra, homeGraph } from "@/lib/schema";
+import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import sitemap from "@/app/sitemap";
 
 /**
@@ -275,9 +275,8 @@ describe("the entity markup makes no claim the page cannot", () => {
   });
 
   it("does not claim the founder's freelance profile as the company's own", () => {
-    const org = homeGraph()["@graph"].find(
-      (node: { "@type": string }) => node["@type"] === "Organization",
-    ) as { sameAs?: string[] } | undefined;
+    const nodes = (homeGraph() as { "@graph": { "@type": string; sameAs?: string[] }[] })["@graph"];
+    const org = nodes.find((node) => node["@type"] === "Organization");
     expect(org?.sameAs ?? []).not.toContain(siteConfig.upwork);
   });
 

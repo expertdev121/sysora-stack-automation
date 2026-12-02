@@ -3,14 +3,21 @@ import Stripe from "stripe";
 
 import { markRequestPaid } from "@/lib/sales/payments";
 import { getStripeMode, stripeKeysFor } from "@/lib/sales/stripe-mode";
+import { ownRequestId } from "@/lib/sales/webhook-scope";
 import { salesDb } from "@/lib/supabase/admin";
 
 /**
  * Stripe webhook.
  *
- * Every event is written to sales.webhook_events first. That table is
- * unique on (provider, event_id), so a replayed event is a no-op instead
- * of a double-processed payment.
+ * Every event about one of our orders is written to sales.webhook_events
+ * first. That table is unique on (provider, event_id), so a replayed
+ * event is a no-op instead of a double-processed payment.
+ *
+ * An event about somebody else's order is acknowledged and dropped
+ * without being recorded. See webhook-scope.ts for how that is decided
+ * and why it has to be: the live account is shared with another
+ * business. There is nothing to be idempotent about in an event we never
+ * act on, so nothing is lost by not storing it.
  *
  * The signature is checked against the active mode's signing secret
  * first and the other mode's second. Both are real cryptographic
@@ -65,6 +72,13 @@ export async function POST(request: Request) {
     console.warn(
       `[stripe webhook] ${event.type} was signed by the ${signedBy} account while the site is in ${active} mode`,
     );
+  }
+
+  // Not one of ours. 200 so Stripe counts it delivered and stops
+  // retrying, and no row, so another company's payment data does not
+  // accumulate here.
+  if (!ownRequestId(event)) {
+    return NextResponse.json({ received: true, ignored: "not this site's order" });
   }
 
   const db = salesDb();

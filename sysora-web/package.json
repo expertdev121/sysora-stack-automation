@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
-    "prebuild": "node scripts/content-dates.mjs"
+    "prebuild": "node scripts/content-dates.mjs",
+    "indexnow": "node scripts/indexnow.ts"
   },
   "dependencies": {
     "@stripe/react-stripe-js": "^6.8.2",

@@ -102,6 +102,22 @@ the list, which exports of `sales.ts` are live, and
 `scripts/unreferenced.mjs` to check. Decide whether to delete it or
 keep it, but do not let the next person discover it by accident.
 
+### The build fetches seven font families, and may use two
+`src/app/layout.tsx` loads seven families through `next/font/google`.
+`globals.css` consumes two of them through their CSS variables and asks
+for the other five by bare family name, which `next/font` does not
+register, so the body and heading fonts may be falling through to
+`system-ui`.
+
+Two consequences. The build depends on seven network fetches and
+Turbopack's font loader, which is the one step that fails on a good
+commit, see
+[operations.md](operations.md#the-build-step-is-the-fragile-one). And
+the site may not be using the typefaces it was designed in.
+
+Unverified. Measure the rendered page before changing anything, and
+treat the fix as a visual change that needs the owner.
+
 ### The GoHighLevel read API is unwired
 `src/lib/sales/ghl-api.ts` works and nothing imports it, because the
 Private Integration Token answers 401 "Invalid Private Integration

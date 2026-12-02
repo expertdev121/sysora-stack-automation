@@ -256,11 +256,20 @@ live. Both pin Node 22 and run with the Supabase and Stripe keys
 deliberately absent, so anything that starts needing them at build time
 fails there.
 
-### If the build step will not run on Windows
+### The build step is the fragile one
 
-`npm run typecheck`, `lint` and `test` need nothing unusual. The build
-can fail on a locked-down Windows machine for two reasons that are
-about the machine, not the code:
+`npm run typecheck`, `lint` and `test` are deterministic and need
+nothing unusual. The build is the step that fails for reasons that have
+nothing to do with the commit, and all of them come back to the same
+place: `src/app/layout.tsx` loads **seven** families through
+`next/font/google`, Geist, Geist Mono, Space Grotesk, Lato, Roboto,
+Plus Jakarta Sans and Inter, so every build fetches all seven over the
+network and compiles them through Turbopack's font loader. Seven
+families is seven chances for the build to fail at something no commit
+controls. See the note at the end of this section about how many of
+them are actually used.
+
+On a locked-down Windows machine, two of them:
 
 - **Application Control blocks `next-swc.win32-x64-msvc.node`.** Next
   falls back to the WASM bindings and then stops, because Turbopack
@@ -274,10 +283,82 @@ about the machine, not the code:
   `fonts.googleapis.com` at all is not enough. The response has to come
   back unaltered.
 
-Neither affects CI, which runs on `ubuntu-latest` with the native
-bindings and a direct network path. If the build is the only step you
-cannot run locally, say so rather than reporting `verify` as green, and
-let the Actions run be the check.
+If the build is the only step you cannot run locally, say so rather
+than reporting `verify` as green, and let the Actions run be the check.
+
+**CI is not immune, and the build step is not deterministic there
+either.** On `ubuntu-latest`, with the native bindings and a direct
+network path, the same commit can fail one run and pass the next:
+
+```
+Error: Module not found: Can't resolve
+  '@vercel/turbopack-next/internal/font/google/font'
+```
+
+repeated once per font weight, followed by unresolved
+`[next]/internal/font/google/*.module.css` imports from
+`src/app/layout.tsx`. Observed on commit `38f7865` of
+`claude/interesting-stonebraker-bd62ae`: the `push` run failed and the
+`pull_request` run passed, same SHA, same workflow, minutes apart.
+
+So **a red build on CI is not by itself evidence of a bad commit.**
+Before you go looking for a cause, check whether another run of the
+same SHA passed, and if the build was the only failing step, re-run it:
+
+```powershell
+gh run rerun <run-id> --failed
+```
+
+Treat it as real once it fails twice on the same SHA, or once a step
+other than Build fails.
+
+### Five of the seven fonts may not be doing anything
+
+Unverified, and worth half an hour with the rendered page before anyone
+acts on it. Flagged here because it bears on the build fragility above.
+
+`layout.tsx` puts all seven `.variable` classes on `<html>`, so all
+seven custom properties are defined: `--font-geist-sans`,
+`--font-geist-mono`, `--font-space-grotesk`, `--font-lato`,
+`--font-roboto`, `--font-plus-jakarta`, `--font-inter-sans`.
+
+`globals.css` reads only two of them:
+
+```css
+--font-jakarta: var(--font-plus-jakarta), "Geist", system-ui, ...;
+--font-inter:   var(--font-inter-sans),  "Geist", system-ui, ...;
+```
+
+The other five are asked for by **bare family name** instead:
+
+```css
+--font-sans:       "Geist", system-ui, ...;
+--font-mono:       "Geist Mono", ui-monospace, ...;
+--font-display:    "Space Grotesk", "Geist", system-ui, sans-serif;
+--font-heading:    "Lato", "Geist", system-ui, ...;
+--font-subheading: "Roboto", "Geist", system-ui, ...;
+```
+
+`next/font` emits its `@font-face` under a generated family name and
+hands it to you through the variable. It does not register the literal
+string `"Geist"`, so `font-family: "Geist", system-ui` plausibly falls
+straight through to `system-ui` unless the reader happens to have Geist
+installed. `--font-sans` is the body font and `--font-heading` is every
+`h1` to `h6`, so if this is right it is most of the page.
+
+Measure it rather than reasoning about it, which is this repository's
+own rule for design work:
+
+```js
+getComputedStyle(document.body).fontFamily
+document.fonts.check('1em Geist')
+```
+
+If it is confirmed, the fix is to consume the variables the way
+`--font-jakarta` already does, and to drop whichever families turn out
+to be unused. That removes network fetches from the build as a side
+effect. It is a visual change to the live site, so it needs the owner,
+and it is not done here.
 
 ### What the tests cover
 

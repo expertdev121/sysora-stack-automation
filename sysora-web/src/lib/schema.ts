@@ -29,8 +29,8 @@ import { ogImage, type OgKind } from "@/lib/seo";
 const url = siteConfig.url;
 const absolute = (path: string) => (path.startsWith("http") ? path : `${url}${path}`);
 
-export const ORG_ID = `${url}/#organization`;
-export const FOUNDER_ID = `${url}/about#founder`;
+export const ORG_ID = `${url}/#org`;
+export const FOUNDER_ID = `${url}/about#nikhil`;
 const WEBSITE_ID = `${url}/#website`;
 
 /** Empty strings and empty lists never reach the output. */
@@ -44,7 +44,14 @@ function compact<T extends Record<string, unknown>>(node: T): T {
 
 const orgRef = { "@id": ORG_ID };
 
-const sameAs = (): string[] => [siteConfig.upwork, ...entity.companyProfiles];
+// TODO(Nikhil): LinkedIn company page, Facebook page, https://www.instagram.com/sysora_stack/
+//
+// Deliberately empty rather than listing the Upwork profile. sameAs says
+// "this is the same entity elsewhere", and that profile is the founder's
+// freelance account from before the company existed, not the company's
+// own page. Claiming otherwise is the kind of thing an entity check
+// catches.
+const sameAs = (): string[] => [...entity.companyProfiles];
 
 export function organization() {
   return compact({
@@ -131,8 +138,10 @@ export function founder() {
     worksFor: orgRef,
     url: `${url}/about`,
     image: absolute(entity.founderPhoto),
-    description:
-      "Founder of Sysora Stack. 1,220 hours logged across 19 Upwork engagements at a 100% Job Success Score, Top Rated, 5.0 on every completed job.",
+    // No Upwork figures. They are the founder's freelance record rather
+    // than the company's, and markup is the worst place to blur that: a
+    // reader can see the distinction on the page, a parser cannot.
+    description: "Founder of Sysora Stack.",
     knowsAbout: [
       "GoHighLevel",
       "GoHighLevel SaaS Mode",
@@ -391,6 +400,7 @@ export function articleGraph(article: Article) {
           "@type": "Service",
           "@id": `${pageUrl}#service`,
           name: article.title,
+          serviceType: article.title,
           description: article.description,
           url: pageUrl,
           provider: orgRef,

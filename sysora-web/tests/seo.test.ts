@@ -1,3 +1,4 @@
+import { siteConfig } from "@/config/site";
 import { describe, expect, it } from "vitest";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
@@ -17,7 +18,7 @@ import { estimate } from "@/content/landing/estimate";
 import { ghlTeam } from "@/content/landing/ghl-team";
 import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/home";
 import { faq, meta, packs } from "@/content/landing/sales";
-import { aboutGraph, articleGraph, homeGraph, organization } from "@/lib/schema";
+import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra, homeGraph } from "@/lib/schema";
 import sitemap from "@/app/sitemap";
 
 /**
@@ -229,5 +230,59 @@ describe("claims we cannot evidence", () => {
     };
     walk(dir);
     expect(hits).toEqual([]);
+  });
+});
+
+describe("the pricing offers match the pack table", () => {
+  /**
+   * The Service node on /pricing generates its offers from `packs`. If
+   * that ever drifts from what the page quotes, the markup becomes a
+   * price list nobody is willing to honour, so the seven values are
+   * pinned here as well.
+   */
+  const EXPECTED = [
+    { hours: 5, price: "95.00", rate: "19.00" },
+    { hours: 10, price: "190.00", rate: "19.00" },
+    { hours: 25, price: "450.00", rate: "18.00" },
+    { hours: 50, price: "850.00", rate: "17.00" },
+    { hours: 75, price: "1125.00", rate: "15.00" },
+    { hours: 100, price: "1400.00", rate: "14.00" },
+    { hours: 150, price: "1950.00", rate: "13.00" },
+  ];
+
+  it("quotes all seven packs, and only those", () => {
+    const service = pricingExtra()[0] as {
+      offers: { name: string; price: string; priceSpecification: { price: string } }[];
+    };
+    expect(service.offers).toHaveLength(EXPECTED.length);
+
+    for (const [i, want] of EXPECTED.entries()) {
+      const offer = service.offers[i];
+      expect(offer.name, `offer ${i}`).toBe(`${want.hours} prepaid hours`);
+      expect(offer.price, `offer ${i} price`).toBe(want.price);
+      expect(offer.priceSpecification.price, `offer ${i} rate`).toBe(want.rate);
+    }
+  });
+});
+
+describe("the entity markup makes no claim the page cannot", () => {
+  const text = JSON.stringify(homeGraph());
+
+  it("publishes no Upwork figures", () => {
+    for (const claim of ["1,220", "1220 hours", "19 Upwork", "Job Success", "Top Rated"]) {
+      expect(text, claim).not.toContain(claim);
+    }
+  });
+
+  it("does not claim the founder's freelance profile as the company's own", () => {
+    const org = homeGraph()["@graph"].find(
+      (node: { "@type": string }) => node["@type"] === "Organization",
+    ) as { sameAs?: string[] } | undefined;
+    expect(org?.sameAs ?? []).not.toContain(siteConfig.upwork);
+  });
+
+  it("uses the ids the rest of the graph references", () => {
+    expect(text).toContain("/#org");
+    expect(text).toContain("/about#nikhil");
   });
 });

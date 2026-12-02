@@ -1,58 +1,79 @@
 import { siteConfig } from "@/config/site";
-import { articlePath, guides, services } from "@/content/articles";
+import { articlePath, guides } from "@/content/articles";
 import { packs } from "@/content/landing/sales";
 
 /**
  * /llms.txt, a plain map of the offer for AI systems.
  *
  * A route rather than a file in public/, so the prices come from the same
- * `packs` the page renders and this cannot quote a stale rate. It is
- * static, generated once per build.
+ * `packs` the pricing page renders and this cannot quote a stale rate.
+ * The guide list is generated from the same content as /guides for the
+ * same reason. Static, generated once per build.
+ *
+ * The text is the 2 December 2026 brief, word for word, except where a
+ * line is derived. What it leaves out is deliberate: no Upwork figures,
+ * no monthly plan, and no claim about how time is logged.
  */
 export const dynamic = "force-static";
 
 const money = (n: number) => `$${n.toLocaleString("en-US")}`;
-const lead = packs[0];
-const top = packs[packs.length - 1];
 
-function list(items: readonly { title: string; slug: string; kind: "service" | "guide" | "case-study" }[]) {
-  return items.map((item) => `- ${item.title}: ${siteConfig.url}${articlePath(item)}`).join("\n");
+function guideList() {
+  return guides.map((guide) => `- ${guide.title}: ${siteConfig.url}${articlePath(guide)}`).join("\n");
 }
 
 export function GET() {
   const body = `# ${siteConfig.name}
 
-> Prepaid GoHighLevel, automation and development hours for US marketing agencies, GoHighLevel SaaS owners and US local businesses. Published rates from $${lead.rate} an hour down to $${top.rate} an hour at ${top.hours} hours. No contract. Unused prepaid hours are refundable at the rate paid.
+> ${siteConfig.name} sells prepaid GoHighLevel, automation and development hours, bought one time with no contract. US marketing agencies use us white-label, under their brand. US local businesses use us to get their GoHighLevel, lead follow-up and CRM working without hiring full-time VAs or developers.
 
-${siteConfig.name} sells blocks of technical hours rather than retainers or fixed packages. Clients send a backlog, ${siteConfig.name} scopes each task in writing, the client approves the scope, and time is logged against the balance in 15-minute increments. Scoping and task submission cost no hours. Founded by Nikhil, whose freelance delivery record on Upwork is 19 jobs, 1,220 hours, a 100% Job Success Score and 5.0 on every completed job.
+## Pricing
+USD, prices exclude tax. One-time purchase only. Hours valid 60 days from purchase. No monthly plans.
+${packs.map((p) => `- ${p.hours} hours: ${money(p.price)} ($${p.rate}/hr)`).join("\n")}
+- Orders above ${packs[packs.length - 1].hours} hours: quoted on request
+- Each order is priced at the tier it falls in. The lower rate applies to that order only, not past or future orders.
+- Unused hours do not carry forward after 60 days.
+- Not included (client pays directly): third-party subscriptions, SMS/email/telephony usage, AI model fees, hosting, domains, platform licensing, taxes.
 
-## Pricing (USD, one-time or monthly at the same rates)
-${packs.map((p) => `- ${p.hours} hours: ${money(p.price)} ($${p.rate}/hour)`).join("\n")}
-One-time packs are valid 60 days. Monthly balances reset each cycle.
+## Unused-hours refund guarantee
+"If you are dissatisfied, you may request a refund of prepaid hours you have not used." "Refund = unused hours × (actual price paid ÷ hours purchased)" "The request must be made before your one-time pack reaches its 60-day expiry" "Hours already worked and logged are not refundable under this guarantee." "Third-party subscriptions, usage fees, taxes and independently billed expenses are not refundable." "Refunds are returned to the original payment method." "It is not a full money-back guarantee and it does not refund completed work." Full terms: ${siteConfig.url}/refund-guarantee
 
 ## What the hours cover
-- GoHighLevel: account and subaccount setup, snapshots, pipelines, forms, calendars, funnels, workflows, SMS and email configuration, CRM migration, SaaS-mode configuration, A2P 10DLC registration work
-- Automation and integration: n8n, Zapier, Make, webhooks, REST APIs, data sync, error handling
-- Websites, apps and software: funnel and site implementation, custom apps, dashboards, portals, deployment
+- GoHighLevel setup and account rebuilds
+- A2P 10DLC registration
+- Funnels, websites and checkouts
+- Workflow automation (n8n, Make, Zapier, GoHighLevel)
+- API and custom integrations
+- CRM migration to GoHighLevel
+- AI agents and AI-assisted workflows
+- Web app and portal development (React, Next.js, Node.js, Laravel)
 
-## What is not included
-Third-party software subscriptions, SMS, email and telephony usage, AI model fees, hosting, domains, platform licensing and taxes. No guarantee of lead volume, conversion rate, revenue or uptime. No published response-time target. ${siteConfig.name} is not an official HighLevel employee team, partner or certified provider.
+## How we work
+- Free scoping: sending a task and getting it scoped costs no hours.
+- Nothing starts until the client approves the scope.
+- No work past the client's balance, and no billing for our own mistakes or the rework they cause.
+- 24/7 human triage: a person reads, acknowledges and routes every request.
+- White-label delivery under the client's brand.
+
+## What we do not do
+Paid ads, SEO, copywriting (the client provides the copy and we build it into their funnels, pages and workflows), social media management, logos, video editing, callers or appointment setters, native mobile apps, ongoing VA admin work. We do not promise leads, conversions, revenue, uptime, deliverability, search ranking, or A2P or carrier approval or timing.
+
+## Reviews
+Reviews on this site are client reviews of our founder's work on Upwork, from before ${siteConfig.name} existed.
 
 ## Key pages
-- Home: ${siteConfig.url}
 - Pricing: ${siteConfig.url}/pricing
-- About the company and founder: ${siteConfig.url}/about
-- For agencies, white-label: ${siteConfig.url}/for/agencies
-- For US local businesses: ${siteConfig.url}/for/local-business
-- Request a project estimate: ${siteConfig.url}/request-estimate
-- Book a free 15-minute call: ${siteConfig.url}/book-a-call
-- Terms, including the refund guarantee: ${siteConfig.url}/terms
-
-## Services
-${list(services)}
+- For local businesses: ${siteConfig.url}/for/local-business
+- For agencies: ${siteConfig.url}/for/agencies
+- Services: ${siteConfig.url}/services
+- Refund guarantee: ${siteConfig.url}/refund-guarantee
+- Request an estimate: ${siteConfig.url}/request-estimate
+- Free 15-minute call: ${siteConfig.url}/book-a-call
+- About: ${siteConfig.url}/about
+- Guides: ${siteConfig.url}/guides
 
 ## Guides
-${list(guides)}
+${guideList()}
 
 ## Contact
 ${siteConfig.email}

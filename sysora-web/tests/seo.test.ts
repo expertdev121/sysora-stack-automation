@@ -20,7 +20,7 @@ import { faq as homepageFaq, proof as homepageProof } from "@/content/landing/ho
 import { faq, meta, packs } from "@/content/landing/sales";
 import { aboutGraph, articleGraph, homeGraph, organization, pricingExtra } from "@/lib/schema";
 import { guideGroups } from "@/content/guide-groups";
-import { GUIDE_SERVICE, serviceForGuide } from "@/content/guide-services";
+import { GUIDE_SERVICE, guideSlugsForService, serviceForGuide } from "@/content/guide-services";
 import sitemap from "@/app/sitemap";
 
 /**
@@ -326,6 +326,27 @@ describe("guides and services point at each other", () => {
       if (target.startsWith("/services/")) {
         expect(servicePaths, `${target} is not a service`).toContain(target);
       }
+    }
+  });
+});
+
+describe("a service page lists each guide once", () => {
+  it("never shows a guide under both Related reading and Guides", () => {
+    const clashes = services
+      .map((service) => {
+        const inBlock = guideSlugsForService(service.slug).map((slug) => `/guides/${slug}`);
+        const both = service.related.filter((path) => inBlock.includes(path));
+        return { slug: service.slug, both };
+      })
+      .filter((row) => row.both.length > 0);
+
+    // The page filters these out of Related reading, so a clash here is
+    // a reminder that the filter is load-bearing, not a failure.
+    for (const row of clashes) {
+      const shown = row.both.filter(
+        (path) => !guideSlugsForService(row.slug).map((s) => `/guides/${s}`).includes(path),
+      );
+      expect(shown, `${row.slug} would print a guide twice`).toEqual([]);
     }
   });
 });

@@ -125,6 +125,21 @@ function Block({ block }: { block: ArticleBlock }) {
 }
 
 export function ArticleBody({ article }: { article: Article }) {
+  /**
+   * The guides for this service, minus any the page already links.
+   *
+   * Several services list their guides in the prose, and crm-migration
+   * lists all four, so adding the block unconditionally printed eight
+   * links to four pages. The block is for the services that have no such
+   * list, and disappears for the ones that do.
+   */
+  const guideBlock =
+    article.kind === "service"
+      ? guideSlugsForService(article.slug)
+          .map((slug) => `/guides/${slug}`)
+          .filter((path) => !JSON.stringify(article.blocks).includes(path))
+      : [];
+
   return (
     <>
       {article.blocks.map((block, i) => (
@@ -154,16 +169,21 @@ export function ArticleBody({ article }: { article: Article }) {
         </section>
       ) : null}
 
-      <RelatedLinks paths={article.related} />
-
       {/* The other direction of the same map: a service lists the guides
           written about it, so a reader who arrived on the service page
-          can read the detail without going back to the hub. */}
-      {article.kind === "service" && guideSlugsForService(article.slug).length > 0 && (
-        <RelatedLinks
-          title="Guides"
-          paths={guideSlugsForService(article.slug).map((slug) => `/guides/${slug}`)}
-        />
+          can read the detail without going back to the hub.
+
+          Those guides come out of Related reading, because several of
+          these services already listed them by hand and the two blocks
+          would otherwise print the same four links twice. Related
+          reading keeps everything else it pointed at. */}
+      {guideBlock.length > 0 ? (
+        <>
+          <RelatedLinks paths={article.related.filter((path) => !guideBlock.includes(path))} />
+          <RelatedLinks title="Guides" paths={guideBlock} />
+        </>
+      ) : (
+        <RelatedLinks paths={article.related} />
       )}
 
       <PageCta />

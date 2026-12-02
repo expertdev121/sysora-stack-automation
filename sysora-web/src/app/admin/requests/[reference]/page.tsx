@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import { AdminShell } from "@/components/admin/AdminShell";
 import { RequestControls } from "@/components/admin/RequestControls";
+import { ResendConfirmation } from "@/components/admin/ResendConfirmation";
 import { Card, CardHeader, EmptyState, Pill, StatusPill } from "@/components/admin/ui";
 import { canSeeFinances, requirePipeline } from "@/lib/admin/auth";
 import { KIND_LABELS, type AnswerRow, type RequestRow, type Staff } from "@/lib/admin/types";
@@ -41,7 +42,9 @@ export default async function RequestDetailPage({
   const [{ data: detail }, { data: staff }, { data: payments }] = await Promise.all([
     db
       .from("requests")
-      .select("id, internal_notes, pre_response_id, post_response_id, booking_url, metadata")
+      .select(
+        "id, internal_notes, pre_response_id, post_response_id, booking_url, metadata, confirmation_notified_at",
+      )
       .eq("reference", reference)
       .maybeSingle(),
     db.from("users").select("id, full_name, email, role, is_active").eq("is_active", true),
@@ -164,6 +167,15 @@ export default async function RequestDetailPage({
                   </li>
                 ))}
               </ul>
+            )}
+
+            {/* Only on a paid order: there is nothing to resend before
+                then, and the button would read as a way to make one. */}
+            {request.status === "paid" && (
+              <ResendConfirmation
+                reference={request.reference}
+                notifiedAt={detail?.confirmation_notified_at ?? null}
+              />
             )}
           </Card>
           )}

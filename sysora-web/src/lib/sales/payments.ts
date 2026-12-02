@@ -3,6 +3,7 @@
 import Stripe from "stripe";
 
 import { sendPaymentConfirmation } from "@/lib/sales/confirmation";
+import { activeStripeKeys, type StripeMode } from "@/lib/sales/stripe-mode";
 import { salesDb } from "@/lib/supabase/admin";
 import { track } from "./actions";
 
@@ -16,18 +17,30 @@ import { track } from "./actions";
  * the surrounding flow stays testable.
  */
 
-let stripeClient: Stripe | null = null;
+const stripeClients = new Map<StripeMode, Stripe>();
 
-function stripe(): Stripe {
-  if (stripeClient) return stripeClient;
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) throw new Error("STRIPE_SECRET_KEY is not set.");
-  stripeClient = new Stripe(key);
-  return stripeClient;
+/**
+ * The client for the mode the site is in.
+ *
+ * Cached per mode rather than per process, because the mode is a
+ * setting now: a single cached client would keep charging whichever
+ * account was active when the server started.
+ */
+async function stripe(): Promise<Stripe> {
+  const { mode, secretKey } = await activeStripeKeys();
+  if (!secretKey) throw new Error(`No usable Stripe secret key for ${mode} mode.`);
+
+  const cached = stripeClients.get(mode);
+  if (cached) return cached;
+
+  const client = new Stripe(secretKey);
+  stripeClients.set(mode, client);
+  return client;
 }
 
 export async function isStripeConfigured(): Promise<boolean> {
-  return Boolean(process.env.STRIPE_SECRET_KEY && process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+  const { secretKey, publishableKey } = await activeStripeKeys();
+  return Boolean(secretKey && publishableKey);
 }
 
 export async function isSimulationAllowed(): Promise<boolean> {
@@ -61,7 +74,12 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
     | { email: string; full_name: string | null; stripe_customer_id: string | null }
     | undefined;
 
-  if (!(await isStripeConfigured())) {
+  // One read of the mode for the whole request. The same keys gate the
+  // flow and travel to the card form, so a mode flip mid-request cannot
+  // produce an intent on one account and a form pointed at the other.
+  const keys = await activeStripeKeys();
+
+  if (!keys.secretKey || !keys.publishableKey) {
     if (await isSimulationAllowed()) {
       return { mode: "simulated", amount: request.amount, currency: request.currency };
     }
@@ -74,7 +92,7 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
   const session = (clientSecret: string): PaymentSession => ({
     mode: "stripe",
     clientSecret,
-    publishableKey: process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!,
+    publishableKey: keys.publishableKey!,
     amount: request.amount,
     currency: request.currency,
   });
@@ -100,7 +118,7 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
 
     if (error || !data?.provider_intent_id) return null;
 
-    const intent = await stripe().paymentIntents.retrieve(data.provider_intent_id);
+    const intent = await (await stripe()).paymentIntents.retrieve(data.provider_intent_id);
     if (!intent.client_secret || !OPEN_STATUSES.includes(intent.status)) return null;
     return intent.client_secret;
   };
@@ -108,7 +126,7 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
   const reused = await openIntentSecret();
   if (reused) return session(reused);
 
-  const intent = await stripe().paymentIntents.create({
+  const intent = await (await stripe()).paymentIntents.create({
     amount: request.amount,
     currency: request.currency.toLowerCase(),
     automatic_payment_methods: { enabled: true },
@@ -137,7 +155,7 @@ export async function startPayment(reference: string): Promise<PaymentSession> {
     // flight (payments_one_open_per_request). Throw ours away and use theirs,
     // so the request never ends up with two live intents.
     if (insertError.code === "23505") {
-      await stripe().paymentIntents.cancel(intent.id).catch(() => {});
+      await (await stripe()).paymentIntents.cancel(intent.id).catch(() => {});
       const winner = await openIntentSecret();
       if (winner) return session(winner);
     }
@@ -252,7 +270,7 @@ export async function markRequestPaid(input: {
 
   for (const payment of stale ?? []) {
     if (payment.provider === "stripe" && payment.provider_intent_id) {
-      await stripe()
+      await (await stripe())
         .paymentIntents.cancel(payment.provider_intent_id)
         .catch((error) => console.error("[markRequestPaid] could not cancel intent", error));
     }
@@ -317,7 +335,7 @@ export async function reconcilePayment(
   if (!providerIntentId) return { paid: false };
 
   try {
-    const intent = await stripe().paymentIntents.retrieve(providerIntentId, {
+    const intent = await (await stripe()).paymentIntents.retrieve(providerIntentId, {
       expand: ["latest_charge"],
     });
 

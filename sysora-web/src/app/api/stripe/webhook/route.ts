@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
 import { markRequestPaid } from "@/lib/sales/payments";
+import { getStripeMode, stripeKeysFor } from "@/lib/sales/stripe-mode";
 import { salesDb } from "@/lib/supabase/admin";
 
 /**
@@ -10,13 +11,23 @@ import { salesDb } from "@/lib/supabase/admin";
  * Every event is written to sales.webhook_events first. That table is
  * unique on (provider, event_id), so a replayed event is a no-op instead
  * of a double-processed payment.
+ *
+ * The signature is checked against the active mode's signing secret
+ * first and the other mode's second. Both are real cryptographic
+ * checks, so accepting either is not a weakening: it is what stops a
+ * payment going unrecorded when an event is already in flight as the
+ * mode is flipped. An event signed by neither account is still
+ * rejected.
  */
 
 export async function POST(request: Request) {
-  const secretKey = process.env.STRIPE_SECRET_KEY;
-  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+  const active = await getStripeMode();
+  const other = active === "live" ? "test" : "live";
+  const candidates = [stripeKeysFor(active), stripeKeysFor(other)].filter(
+    (keys) => keys.secretKey && keys.webhookSecret && !keys.mismatch,
+  );
 
-  if (!secretKey || !webhookSecret) {
+  if (candidates.length === 0) {
     return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
   }
 
@@ -26,14 +37,34 @@ export async function POST(request: Request) {
   }
 
   const body = await request.text();
-  const stripe = new Stripe(secretKey);
 
-  let event: Stripe.Event;
-  try {
-    event = stripe.webhooks.constructEvent(body, signature, webhookSecret);
-  } catch (error) {
-    console.error("[stripe webhook] bad signature", error);
+  let event: Stripe.Event | null = null;
+  let signedBy: string | null = null;
+  let stripe: Stripe | null = null;
+  for (const keys of candidates) {
+    const client = new Stripe(keys.secretKey!);
+    try {
+      event = client.webhooks.constructEvent(body, signature, keys.webhookSecret!);
+      signedBy = keys.mode;
+      stripe = client;
+      break;
+    } catch {
+      // Try the other account before giving up.
+    }
+  }
+
+  if (!event || !stripe) {
+    console.error("[stripe webhook] signature matched no configured account");
     return NextResponse.json({ error: "Invalid signature." }, { status: 400 });
+  }
+
+  // Worth a line: an event from the account the site is not currently
+  // using is either a mode flip mid-flight or keys pointed at the wrong
+  // place, and both are things to know about.
+  if (signedBy !== active) {
+    console.warn(
+      `[stripe webhook] ${event.type} was signed by the ${signedBy} account while the site is in ${active} mode`,
+    );
   }
 
   const db = salesDb();

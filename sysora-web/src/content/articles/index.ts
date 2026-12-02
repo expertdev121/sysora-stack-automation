@@ -1,3 +1,5 @@
+import { articleUpdated } from "@/content/dates";
+
 import { caseStudies } from "./case-studies";
 import { guidesA } from "./guides-a";
 import { guidesB } from "./guides-b";
@@ -7,7 +9,19 @@ import { articlePath, type Article, type ArticleKind } from "./types";
 export { caseStudies, services };
 export * from "./types";
 
-export const guides: readonly Article[] = [...guidesA, ...guidesB];
+/**
+ * The real last-changed date, rather than the one constant every article
+ * used to share. Applied here so every consumer gets it: the sitemap,
+ * the article header, the Article schema and the OG article tags.
+ */
+function dated(articles: readonly Article[]): readonly Article[] {
+  return articles.map((article) => ({
+    ...article,
+    modified: articleUpdated(article.kind, article.slug),
+  }));
+}
+
+export const guides: readonly Article[] = dated([...guidesA, ...guidesB]);
 
 /**
  * Everything the site publishes. The case studies are deliberately
@@ -16,7 +30,7 @@ export const guides: readonly Article[] = [...guidesA, ...guidesB];
  * related-reading block. The copy is still exported above, ready for
  * the day they go back up.
  */
-export const allArticles: readonly Article[] = [...services, ...guides];
+export const allArticles: readonly Article[] = [...dated(services), ...guides];
 
 export function findArticle(kind: ArticleKind, slug: string): Article | undefined {
   return allArticles.find((a) => a.kind === kind && a.slug === slug);

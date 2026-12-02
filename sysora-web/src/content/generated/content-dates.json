@@ -1,0 +1,41 @@
+{
+  "pages": {
+    "/": "2026-12-01",
+    "/pricing": "2026-12-01",
+    "/services": "2026-12-01",
+    "/for/agencies": "2026-12-01",
+    "/for/local-business": "2026-12-01",
+    "/guides": "2026-12-01",
+    "/about": "2026-12-01",
+    "/request-estimate": "2026-12-01",
+    "/refund-guarantee": "2026-12-01",
+    "/book-a-call": "2026-12-01",
+    "/contact": "2026-11-02",
+    "/privacy-policy": "2026-12-01",
+    "/terms": "2026-10-19"
+  },
+  "articles": {
+    "guide:a2p-10dlc-registration-gohighlevel": "2026-12-01",
+    "guide:gohighlevel-setup-cost": "2026-12-01",
+    "guide:gohighlevel-snapshots": "2026-12-01",
+    "guide:gohighlevel-saas-mode-setup": "2026-12-01",
+    "guide:gohighlevel-missed-call-text-back": "2026-12-01",
+    "guide:gohighlevel-workflow-not-triggering": "2026-12-01",
+    "guide:n8n-gohighlevel-integration": "2026-12-01",
+    "guide:gohighlevel-api": "2026-12-01",
+    "guide:migrate-hubspot-to-gohighlevel": "2026-12-01",
+    "guide:migrate-activecampaign-to-gohighlevel": "2026-12-01",
+    "guide:migrate-keap-to-gohighlevel": "2026-12-01",
+    "guide:migrate-pipedrive-to-gohighlevel": "2026-12-01",
+    "guide:gohighlevel-vs-in-house-hire": "2026-12-01",
+    "guide:hire-gohighlevel-developer": "2026-12-01",
+    "service:gohighlevel-setup-and-rebuild": "2026-12-01",
+    "service:a2p-10dlc-registration": "2026-12-01",
+    "service:funnels-and-websites": "2026-12-01",
+    "service:workflow-automation": "2026-12-01",
+    "service:api-integrations": "2026-12-01",
+    "service:crm-migration": "2026-12-01",
+    "service:ai-agents": "2026-12-01",
+    "service:web-app-development": "2026-12-01"
+  }
+}

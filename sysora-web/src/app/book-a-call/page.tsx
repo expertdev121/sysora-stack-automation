@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import { BookingEmbed } from "@/components/pages/BookingEmbed";
 import {
@@ -18,7 +17,6 @@ import { SalesHeader } from "@/components/sales/SalesHeader";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { booking } from "@/content/landing/booking";
 import { bookCallPage as copy } from "@/content/landing/book-call-page";
-import { PAGES_UPDATED } from "@/content/pages";
 import { pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -89,7 +87,7 @@ export default function BookACallPage() {
         </section>
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar />
     </div>
   );

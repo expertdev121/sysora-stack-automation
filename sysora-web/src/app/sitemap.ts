@@ -2,56 +2,59 @@ import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/config/site";
 import { allArticles, articlePath } from "@/content/articles";
-import { PAGES_UPDATED } from "@/content/pages";
+import { pageUpdated } from "@/content/dates";
 
 /**
  * The sitemap.
  *
- * lastmod is the date the content last changed, from the content itself.
- * It used to be the time of the request, which told Google every page had
- * changed on every crawl and so told it nothing.
+ * lastModified is the date that URL's content last changed, read from
+ * git by scripts/content-dates.mjs. It used to be one constant shared by
+ * every URL, which told Google that the whole site changed on the same
+ * day and so told it nothing at all. Before that it was the time of the
+ * request, which was worse.
  *
- * /case-studies and its four pages are not listed either: they are
- * 302'd to /about, and a redirect in a sitemap is a crawl error.
+ * No changeFrequency and no priority. Google has said for years that it
+ * ignores both, and a priority we invent is a claim we cannot support.
+ * An accurate lastModified is the only hint here worth sending.
  *
- * /checkout/hours is deliberately not listed. It stays crawlable, because
- * robots.txt has a specific Allow for it, but it is a step in buying and
- * not a page anyone should arrive on from a search. Also absent: its
- * ?hours= variants, /checkout/[reference], /admin/* and the per-reference
- * request and thank-you pages, private to one customer.
+ * /case-studies and its four pages are absent: they 308 to /about, and a
+ * redirect in a sitemap is a crawl error.
+ *
+ * /checkout/hours is deliberately not listed either. It stays crawlable,
+ * because robots.txt has a specific Allow for it, but it is a step in
+ * buying and not a page anyone should arrive on from a search. Also
+ * absent: its ?hours= variants, /checkout/[reference], /admin/*, /api/*
+ * and the per-reference request and thank-you pages, private to one
+ * customer.
  */
 
-const PAGES: { path: string; priority: number; freq: "weekly" | "monthly" | "yearly" }[] = [
-  { path: "", priority: 1, freq: "weekly" },
-  { path: "/pricing", priority: 0.9, freq: "monthly" },
-  { path: "/services", priority: 0.9, freq: "monthly" },
-  { path: "/for/agencies", priority: 0.9, freq: "monthly" },
-  { path: "/for/local-business", priority: 0.8, freq: "monthly" },
-  { path: "/guides", priority: 0.8, freq: "weekly" },
-  { path: "/about", priority: 0.7, freq: "monthly" },
-  { path: "/request-estimate", priority: 0.7, freq: "monthly" },
-  { path: "/refund-guarantee", priority: 0.6, freq: "yearly" },
-  { path: "/book-a-call", priority: 0.6, freq: "monthly" },
-  { path: "/contact", priority: 0.5, freq: "monthly" },
-  { path: "/privacy-policy", priority: 0.2, freq: "yearly" },
-  { path: "/terms", priority: 0.2, freq: "yearly" },
+const PAGES = [
+  "",
+  "/pricing",
+  "/services",
+  "/for/agencies",
+  "/for/local-business",
+  "/guides",
+  "/about",
+  "/request-estimate",
+  "/refund-guarantee",
+  "/book-a-call",
+  "/contact",
+  "/privacy-policy",
+  "/terms",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteConfig.url;
 
   return [
-    ...PAGES.map((page) => ({
-      url: `${base}${page.path}`,
-      lastModified: PAGES_UPDATED,
-      changeFrequency: page.freq,
-      priority: page.priority,
+    ...PAGES.map((path) => ({
+      url: `${base}${path}`,
+      lastModified: pageUpdated(path === "" ? "/" : path),
     })),
     ...allArticles.map((article) => ({
       url: `${base}${articlePath(article)}`,
       lastModified: article.modified,
-      changeFrequency: "monthly" as const,
-      priority: article.kind === "guide" ? 0.7 : 0.8,
     })),
   ];
 }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
   Body,
@@ -22,7 +21,6 @@ import { SalesHeader } from "@/components/sales/SalesHeader";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { closing, formula, hero, howToAsk, refundMeta, terms } from "@/content/landing/refund-page";
 import { packs } from "@/content/landing/sales";
-import { PAGES_UPDATED } from "@/content/pages";
 import { pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -198,7 +196,7 @@ export default function RefundGuaranteePage() {
         />
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar />
     </div>
   );

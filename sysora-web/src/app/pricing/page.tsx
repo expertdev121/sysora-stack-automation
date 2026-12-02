@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { HomePacks } from "@/components/home/HomePacks";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
@@ -24,7 +23,6 @@ import { SalesHeader } from "@/components/sales/SalesHeader";
 import { PageHero } from "@/components/pages/PageBits";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { closing, faq, hero, included, pricingMeta, safe } from "@/content/landing/pricing-page";
-import { PAGES_UPDATED } from "@/content/pages";
 import { pageGraph, pricingExtra } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -132,7 +130,7 @@ export default function PricingPage() {
         />
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar href="#packages" />
     </div>
   );

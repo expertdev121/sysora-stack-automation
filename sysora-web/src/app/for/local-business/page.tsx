@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
   ClosingBand,
@@ -35,7 +34,6 @@ import {
   work,
 } from "@/content/landing/local-business-page";
 import { packs } from "@/content/landing/sales";
-import { PAGES_UPDATED } from "@/content/pages";
 import { QuoteCards } from "@/components/pages/PageBits";
 import { pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
@@ -182,7 +180,7 @@ export default function LocalBusinessPage() {
         />
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar href="#packs" packsId="packs" />
     </div>
   );

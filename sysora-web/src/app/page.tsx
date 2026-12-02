@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { HomeFaq, HomeClosing } from "@/components/home/HomeFaq";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomePacks } from "@/components/home/HomePacks";
@@ -18,7 +17,6 @@ import { SalesFooter } from "@/components/sales/SalesFooter";
 import { SalesHeader } from "@/components/sales/SalesHeader";
 import { HomeStructuredData } from "@/components/seo/StructuredData";
 import { homeMeta } from "@/content/landing/home";
-import { PAGES_UPDATED } from "@/content/pages";
 import { pageMetadata } from "@/lib/seo";
 
 /**
@@ -67,7 +65,7 @@ export default function Home() {
         <HomeClosing />
       </main>
 
-      <SalesFooter updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter />
       <MobileHoursBar href="#packages" />
     </div>
   );

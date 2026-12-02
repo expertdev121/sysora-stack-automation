@@ -13,11 +13,9 @@ import { footer } from "@/content/landing/sales";
  */
 export function SalesFooter({
   anchorBase = "",
-  updated,
 }: {
   anchorBase?: string;
   /** Long-form date for a page with no other place to show it. */
-  updated?: string;
 }) {
   return (
     <footer className="px-6 pt-[clamp(56px,8vh,80px)] bg-[#0F3A2C] text-white/[0.68]">
@@ -84,7 +82,6 @@ export function SalesFooter({
         <div className="flex flex-wrap items-center justify-between gap-[14px] mt-5 py-[22px] border-t-[1.5px] border-white/10">
           <span className="text-[13px] text-white/50">
             {footer.copyright}
-            {updated ? ` Last updated ${updated}.` : ""}
           </span>
           <span className="text-[12px] text-white/40">{footer.disclaimer}</span>
         </div>

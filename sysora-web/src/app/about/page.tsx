@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
   ClosingBand,
@@ -20,7 +19,6 @@ import { SalesFooter } from "@/components/sales/SalesFooter";
 import { SalesHeader } from "@/components/sales/SalesHeader";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { aboutMeta, closing, hero, proof, team, values, why } from "@/content/landing/about-page";
-import { PAGES_UPDATED } from "@/content/pages";
 import { aboutGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -134,7 +132,7 @@ export default function AboutPage() {
         />
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar />
     </div>
   );

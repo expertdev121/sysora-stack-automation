@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 
-import { formatDate } from "@/components/content/ContentShell";
 import { MobileHoursBar } from "@/components/home/MobileHoursBar";
 import {
   Body,
@@ -18,7 +17,6 @@ import { SalesHeader } from "@/components/sales/SalesHeader";
 import { JsonLd } from "@/components/seo/StructuredData";
 import { estimate } from "@/content/landing/estimate";
 import { estimatePage as copy } from "@/content/landing/estimate-page";
-import { PAGES_UPDATED } from "@/content/pages";
 import { pageGraph } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
 
@@ -107,7 +105,7 @@ export default function RequestEstimatePage() {
         </section>
       </main>
 
-      <SalesFooter anchorBase="/" updated={formatDate(PAGES_UPDATED)} />
+      <SalesFooter anchorBase="/" />
       <MobileHoursBar />
     </div>
   );

@@ -170,14 +170,18 @@ describe("structured data", () => {
     for (const item of homepageFaq.items) expect(home).toContain(JSON.stringify(item.q));
   });
 
-  it("carries the founder and every review the homepage shows", () => {
+  it("carries the founder", () => {
     expect(home).toContain('"@type":"Person"');
-    // One node per review on the page, and no extras. A Review in the
-    // markup that a reader cannot find on the page is a claim the page
-    // itself does not make.
-    expect(home.match(/"@type":"Review"/g)!.length).toBe(homepageProof.quotes.length);
+  });
+
+  it("leaves the reviews on the page and out of the markup", () => {
+    // The quotes are still rendered, and the test above for the visible
+    // page covers that. They are deliberately not marked up: these are
+    // reviews of the founder's Upwork work from before the company
+    // existed, and a Review node would assert they are reviews of
+    // Sysora Stack.
     for (const quote of homepageProof.quotes) {
-      expect(home).toContain(JSON.stringify(quote.quote.replace(/^"|"$/g, "")));
+      expect(home).not.toContain(JSON.stringify(quote.quote.replace(/^"|"$/g, "")));
     }
   });
 
@@ -348,5 +352,30 @@ describe("a service page lists each guide once", () => {
       );
       expect(shown, `${row.slug} would print a guide twice`).toEqual([]);
     }
+  });
+});
+
+describe("no review markup anywhere", () => {
+  /**
+   * Google has not shown review snippets for a business's own reviews
+   * since 2019, so this markup earned nothing, and self-serving review
+   * markup is the kind it acts against. The reviews themselves stay on
+   * the page, where a reader can see they describe the founder's Upwork
+   * work from before the company existed.
+   */
+  const graphs: [string, unknown][] = [
+    ["home", homeGraph()],
+    ["about", aboutGraph("About", "About")],
+    ...services.map((s) => [`service ${s.slug}`, articleGraph(s)] as [string, unknown]),
+    ...guides.map((g) => [`guide ${g.slug}`, articleGraph(g)] as [string, unknown]),
+  ];
+
+  it.each(graphs)("%s has no Review or AggregateRating", (_name, graph) => {
+    const text = JSON.stringify(graph);
+    expect(text).not.toContain('"Review"');
+    expect(text).not.toContain('"AggregateRating"');
+    expect(text).not.toContain("aggregateRating");
+    expect(text).not.toContain("reviewRating");
+    expect(text).not.toContain("reviewBody");
   });
 });

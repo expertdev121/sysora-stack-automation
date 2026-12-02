@@ -1,15 +1,8 @@
 import { entity, siteConfig } from "@/config/site";
 import { articlePath, type Article, type Faq } from "@/content/articles/types";
 import { PAGES_UPDATED } from "@/content/pages";
-import { faq as homepageFaq, homeMeta, proof } from "@/content/landing/home";
-import {
-  calculator,
-  faq as homeFaq,
-  meta,
-  moreReviews,
-  packs,
-  reviews,
-} from "@/content/landing/sales";
+import { faq as homepageFaq, homeMeta } from "@/content/landing/home";
+import { packs } from "@/content/landing/sales";
 import { ogImage, type OgKind } from "@/lib/seo";
 
 /**
@@ -21,9 +14,13 @@ import { ogImage, type OgKind } from "@/lib/seo";
  * phone number or a profile that does not exist yet is simply absent
  * until it is added to `entity` in config/site.ts.
  *
- * The Review nodes will not earn stars in Google, which has not shown
- * review snippets for a business's reviews of itself since 2019. They are
- * here so the proof can be read by machines, not to chase a rich result.
+ * No Review and no AggregateRating, anywhere. Google has not shown
+ * review snippets for a business's reviews of itself since 2019, so the
+ * markup earned nothing, and self-serving review markup is the kind it
+ * acts against. The reviews stay on the page, where a reader can see
+ * whose work they describe: the founder's, on Upwork, before the company
+ * existed. Marking them up as reviews of Sysora Stack asserted something
+ * the page is careful not to.
  */
 
 const url = siteConfig.url;
@@ -251,36 +248,6 @@ function hoursService() {
   };
 }
 
-/** The quotation marks are the page's typography, not part of the review. */
-const unquote = (text: string) => text.replace(/^["“]|["”]$/g, "");
-
-function review(id: string, body: string, job: string) {
-  return {
-    "@type": "Review",
-    "@id": `${url}/#review-${id}`,
-    itemReviewed: orgRef,
-    reviewRating: { "@type": "Rating", ratingValue: "5", bestRating: "5" },
-    author: { "@type": "Person", name: `Upwork client, ${job}` },
-    publisher: { "@type": "Organization", name: "Upwork" },
-    reviewBody: unquote(body),
-    url: siteConfig.upwork,
-  };
-}
-
-function reviewNodes() {
-  return [
-    ...reviews.cards.map((card) => review(card.tag.toLowerCase(), card.quote, card.job)),
-    ...moreReviews.cards.map((card, i) =>
-      review(`small-${i + 1}`, card.quote, card.source.replace(/^Upwork review, /, "")),
-    ),
-    review(
-      "funnel",
-      calculator.quote,
-      calculator.quoteSource.replace(/^Upwork review, /, "").split(".")[0],
-    ),
-  ];
-}
-
 const graph = (nodes: unknown[]) => ({ "@context": "https://schema.org", "@graph": nodes });
 
 const HOME_CRUMB = { name: "Home", path: "/" };
@@ -289,12 +256,9 @@ const HOME_CRUMB = { name: "Home", path: "/" };
  * The homepage graph describes the homepage, so it is built from the
  * homepage content rather than from ./sales.
  *
- * Two things this fixes. The FAQ node carried the old questions, two of
- * which described monthly plans the page no longer sells, and Google
- * asks that FAQ structured data match what a reader can actually see.
- * And reviewNodes() included a quote rewritten to say "Sysora Stack",
- * which presents a review of one freelancer as a review of the company.
- * The three reviews here are the ones on the page, word for word.
+ * The FAQ node used to carry the old questions, two of which described
+ * monthly plans the page no longer sells, and Google asks that FAQ
+ * structured data match what a reader can actually see.
  */
 export function homeGraph() {
   return graph([
@@ -307,7 +271,6 @@ export function homeGraph() {
       description: homeMeta.description,
     }),
     hoursService(),
-    ...proof.quotes.map((quote, i) => review(`home-${i + 1}`, quote.quote, quote.detail)),
     faqNode(homepageFaq.items, "/"),
   ]);
 }

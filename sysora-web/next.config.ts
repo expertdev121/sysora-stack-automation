@@ -12,10 +12,18 @@ import type { NextConfig } from "next";
  * pages share a shape. The old URL must keep working, because it has
  * been shared and is on the announcement bar of cached pages.
  *
- * /case-studies and its four write-ups are off the site. Those are
- * 302s, not 308s: the copy is still in src/content/articles, and the
- * pages can come back without having told search engines they moved
- * to /about for good.
+ * /case-studies and its four write-ups are off the site, and so is
+ * /blog, which this site never had. Both are 308s now, on the SEO
+ * brief of 2 December 2026: a 302 leaves the old URL in the index and
+ * splits the signal, and the point of redirecting them is to hand that
+ * signal to /about and /guides. The copy is still in
+ * src/content/articles, so the pages can be restored, but a 308 has
+ * told search engines the move is final and is slow to undo.
+ *
+ * The first rule sends the apex to www. Everything the site publishes
+ * is a www URL, so a page reachable on both hosts is the same page
+ * competing with itself. It can also be done at the host, and on Vercel
+ * that is the better place for it, so this is the belt to that braces.
  */
 const nextConfig: NextConfig = {
   async redirects() {
@@ -32,8 +40,16 @@ const nextConfig: NextConfig = {
       { source: "/systems-review", destination: "/", permanent: true },
       { source: "/systems-team", destination: "/", permanent: true },
       { source: "/build-request", destination: "/request-estimate", permanent: true },
-      { source: "/case-studies", destination: "/about", statusCode: 302 },
-      { source: "/case-studies/:slug", destination: "/about", statusCode: 302 },
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "sysorastack.com" }],
+        destination: "https://www.sysorastack.com/:path*",
+        permanent: true,
+      },
+      { source: "/case-studies", destination: "/about", permanent: true },
+      { source: "/case-studies/:slug*", destination: "/about", permanent: true },
+      { source: "/blog", destination: "/guides", permanent: true },
+      { source: "/blog/:slug*", destination: "/guides", permanent: true },
     ];
   },
 };

@@ -128,6 +128,8 @@ export type SalesRequest = {
   booking_url: string | null;
   submitted_at: string;
   paid_at: string | null;
+  /** Whatever the checkout recorded, plus account_created once the confirmation has run. */
+  metadata: Record<string, unknown> | null;
   created_at: string;
 };
 

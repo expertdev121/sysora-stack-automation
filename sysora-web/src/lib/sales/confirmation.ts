@@ -185,6 +185,15 @@ export async function sendPaymentConfirmation(requestId: string): Promise<boolea
   const hook =
     account.reason === "existing_client" ? "hours_topped_up" : "payment_confirmation";
 
+  // Recorded so the confirmation page can tell the two cases apart. It
+  // cannot infer this later: the account exists either way by then, so
+  // asking whether the customer has a login always answers yes, and a
+  // returning buyer would be told to use a password nobody sent.
+  await db
+    .from("requests")
+    .update({ metadata: { ...meta, account_created: account.created } })
+    .eq("id", row.id);
+
   const outcome = await sendWebhook(
     hook,
     paymentConfirmationPayload({

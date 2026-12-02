@@ -758,6 +758,16 @@ export const checkout = {
  */
 export const paid = {
   noticeLead: "Your login is on its way to",
+  /**
+   * The same page after a repeat purchase. No password is sent to
+   * somebody who already has one, so the first-purchase wording would
+   * have them waiting for an email that never arrives.
+   */
+  noticeLeadRepeat: "A receipt is on its way to",
+  noticePasswordRepeat:
+    "Your new hours are already on your balance, and your usual password still works.",
+  stepLoginRepeat:
+    "Sign in with your usual password. The hours you just bought are already on your balance.",
   noticePassword:
     "That email has your password in it. If it is not in your inbox, check your spam folder.",
   noticeReference: "Keep your reference",
